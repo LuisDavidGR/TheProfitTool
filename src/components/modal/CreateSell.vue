@@ -17,7 +17,7 @@
 
     <div class="tw-bg-white tw-w-full tw-mt-4">
       <div class="tw-grid tw-grid-cols-2 tw-gap-1 tw-text-black">
-        <div class="tw-p-3" v-for="producto in recorrer" :key="producto.id"> <ion-checkbox justify="space-between" @ion-change="(event)=>manejarCambio(event, producto)">{{ producto.nombre }}</ion-checkbox></div>
+        <div class="tw-p-3" v-for="producto in recorrer" :key="producto.id"> <ion-checkbox :disabled="bloquear(producto)" :checked="productoEstaSeleccionado(producto)" justify="space-between" @ion-change="(event)=>manejarCambio(event, producto)">{{ producto.nombre }}</ion-checkbox></div>
       </div>
     </div>
 
@@ -62,6 +62,10 @@ import { ref } from 'vue';
 const fecha: Date = new Date();
 const name = ref();
 
+const props = defineProps<{
+  ventaExistente?: Venta  // opcional — si no llega, es venta nueva
+}>()
+
 const cancel = () => modalController.dismiss(null, 'cancel');
 const confirm = () => modalController.dismiss(name.value, 'confirm');
   let recorrer: any  = ref([])
@@ -70,6 +74,7 @@ const confirm = () => modalController.dismiss(name.value, 'confirm');
   }
 
   procesar()
+
 
 const opcionesSeleccionadas = ref<object[]>([]);
 
@@ -88,20 +93,36 @@ opcionesSeleccionadas.value = opcionesSeleccionadas.value.filter(
   }
 };
 
+const productoEstaSeleccionado = (producto: any) => {
+  return opcionesSeleccionadas.value.some(
+    (item: any) => item.productoId.id === producto.id
+  )
+}
 
-// En CreateSell.vue agregas una prop:
-// const props = defineProps<{
-//   ventaExistente?: Venta 
-// }>()
-// Y en confirmar() cambias la lógica:
-// const confirmar = () => {
-//   let ventaActual: Venta
-//
-//   if (props.ventaExistente) {
-//     ventaActual = props.ventaExistente
-//   } else {
+let ventaActual: Venta
 
+if (props.ventaExistente){
+ventaActual = props.ventaExistente
+		for(const products of detalleVenta){
+			if(ventaActual.id ===  products.venta.id){
+				products.producto.id;
+				opcionesSeleccionadas.value.push({productoId: products.producto, cantidad: products.cantidad});
+			}
+
+		}	
+	}
+
+
+const bloquear = (producto: any) => {
+  const encontrado = opcionesSeleccionadas.value.find(
+    (item: any) => item.productoId.id === producto.id
+  )
+  return encontrado ? encontrado.cantidad > 0 : false
+}
+
+// IF PARA MOSTRAR INFORMACION ADICIONAL COMO MOSTRAR OTROS HTML, TAMBIEN IGUALAR LOS VALORES DEL OBJETO CON EL INPUT PARA ACTUALIZAR SERIA DE DETALLE VENTA
 const confirmar = () => {
+
 const fechaObtenida: String = `${fecha.getFullYear()}-${fecha.getMonth()}-${fecha.getDay()}`;
 
 const horaObtenida: String = `${fecha.getHours()}:${fecha.getMinutes()}`;
@@ -116,6 +137,9 @@ const subtotalCal: number = proxVenta.productoId.precio * proxVenta.cantidad
 	
 
 console.log(detalleVenta)
+
+
+
 }
 
 
