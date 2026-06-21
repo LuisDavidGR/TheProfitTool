@@ -1,0 +1,7 @@
+{
+  "name": "hielitos_RC",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "vue-vite"
+}
