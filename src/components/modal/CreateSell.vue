@@ -59,6 +59,7 @@ import {
 import { ref } from 'vue';
 
 
+
 const fecha: Date = new Date();
 const name = ref();
 
@@ -74,7 +75,8 @@ const confirm = () => modalController.dismiss(name.value, 'confirm');
   }
 
   procesar()
-
+const emit = defineEmits<{ 'venta-actualizada': [] }>()
+emit('venta-actualizada')
 
 const opcionesSeleccionadas = ref<object[]>([]);
 
@@ -121,8 +123,29 @@ const bloquear = (producto: any) => {
 }
 
 // IF PARA MOSTRAR INFORMACION ADICIONAL COMO MOSTRAR OTROS HTML, TAMBIEN IGUALAR LOS VALORES DEL OBJETO CON EL INPUT PARA ACTUALIZAR SERIA DE DETALLE VENTA
+
+
+
 const confirmar = () => {
 
+
+
+  if (props.ventaExistente) {
+  ventaActual = props.ventaExistente
+  for (const item of opcionesSeleccionadas.value) {
+    const existente = detalleVenta.find(
+      (d: any) => d.venta.id === ventaActual.id && d.producto.id === item.productoId.id
+    )
+    if (existente) {
+      existente.cantidad = item.cantidad
+      existente.subtotal = item.productoId.precio * item.cantidad
+      
+  } else {
+	  detalleVenta.push({venta: ventaActual, producto: item.productoId, cantidad: item.cantidad, subtotal:item.productoId.precio * item.cantidad})
+
+  }
+  }
+} else {
 const fechaObtenida: String = `${fecha.getFullYear()}-${fecha.getMonth()}-${fecha.getDay()}`;
 
 const horaObtenida: String = `${fecha.getHours()}:${fecha.getMinutes()}`;
@@ -134,16 +157,12 @@ venta.push({id:3, total: 0, fecha:fechaObtenida, hora:horaObtenida})
 const subtotalCal: number = proxVenta.productoId.precio * proxVenta.cantidad
 	detalleVenta.push({venta: venta[2], producto: proxVenta.productoId, cantidad: proxVenta.cantidad, subtotal: subtotalCal})
 };
-	
+}
 
-console.log(detalleVenta)
+	
 
 
 
 }
-
-
-
-console.log(detalleVenta)
 
 </script>

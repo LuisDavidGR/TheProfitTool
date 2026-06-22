@@ -7,7 +7,7 @@
     {{ item.producto.nombre }}: {{ item.cantidad }} - ${{ item.subtotal }}
   </li>
 </ul>
-<ActionButtons :venta="grupo.venta" :productos="grupo.productos"></ActionButtons>
+<ActionButtons :venta="grupo.venta" :productos="grupo.productos" @venta-actualizada="emit('venta-actualizada'></ActionButtons>
 </div>
 </template>
 

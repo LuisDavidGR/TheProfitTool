@@ -7,7 +7,7 @@
             </div>
 
             <div v-for="venta in ventasAgrupadas" :key="venta.venta.id" class="tw-flex tw-justify-center tw-items-center tw-overflow-y-auto">
-                <CardRecipe :grupo="venta" />
+                <CardRecipe :grupo="venta" @venta-actualizada="procesar2"/>
             </div>                                
         </div>
     
