@@ -7,7 +7,7 @@
     {{ item.producto.nombre }}: {{ item.cantidad }} - ${{ item.subtotal }}
   </li>
 </ul>
-<ActionButtons :venta="grupo.venta" :productos="grupo.productos" @venta-actualizada="emit('venta-actualizada'></ActionButtons>
+		<ActionButtons :venta="grupo.venta" :productos="grupo.productos" @venta-actualizada="emit('venta-actualizada')" /> 
 </div>
 </template>
 
@@ -15,6 +15,7 @@
 
 import { venta } from '@/services/ventaServices';
 const fecha: Date = new Date();
+const emit = defineEmits<{ 'venta-actualizada': [] }>()
 
 const fechaObtenida: String = `${fecha.getDay()}/${fecha.getMonth()}/${fecha.getFullYear()}`;
 

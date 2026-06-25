@@ -21,6 +21,7 @@
  import { modalController } from '@ionic/vue'
 import CreateSell from '../modal/CreateSell.vue'
 
+const emit = defineEmits<{ 'venta-actualizada': [] }>()
 
 const props = defineProps<{ venta: any, productos: any[] }>()
 
@@ -36,6 +37,8 @@ const abrirEditar = async () => {
   const { role } = await modal.onWillDismiss()
   if (role === 'confirm') {
     // emitir para refrescar
+
+emit('venta-actualizada')
   }
 
 }
