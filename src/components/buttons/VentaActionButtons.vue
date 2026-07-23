@@ -19,7 +19,7 @@
 
 <script setup lang="ts">
  import { modalController } from '@ionic/vue'
-import CreateSell from '../modal/CreateSell.vue'
+import CrearVenta from '../modal/CrearVenta.vue'
 
 const emit = defineEmits<{ 'venta-actualizada': [] }>()
 
@@ -27,7 +27,7 @@ const props = defineProps<{ venta: any, productos: any[] }>()
 
 const abrirEditar = async () => {
   const modal = await modalController.create({
-    component: CreateSell,
+    component: CrearVenta,
     componentProps: {
       ventaExistente: props.venta
     },
