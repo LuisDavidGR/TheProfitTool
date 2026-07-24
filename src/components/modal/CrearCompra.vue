@@ -4,126 +4,130 @@
       <ion-buttons slot="start">
         <ion-button color="medium" @click="cancel">Cancel</ion-button>
       </ion-buttons>
-      <ion-title>Modal</ion-title>
-      <ion-buttons slot="end">
-        <ion-button @click="confirm" :strong="true">Confirm</ion-button>
-      </ion-buttons>
+      <ion-title>Registrar compra</ion-title>
     </ion-toolbar>
   </ion-header>
   <ion-content class="ion-padding">
 
-<div>Selecciona los materiales</div>
-<select name="materiales" id="materiales" multiple size="4">
-  <option value="react">React</option>
-</select>
+    <div>Selecciona los materiales</div>
+
+    <select name="materiales" id="materiales" @change="manejarSeleccion" multiple>
+      <option v-for="materia in materialesDisponibles" :key="materia.id" :value="materia.id">
+        {{ materia.nombre }}
+      </option>
+    </select>
 
     <div class="tw-w-full tw-bg-white tw-mt-3 tw-text-black">
       <div>Generacion de inputs</div>
       <div v-if="materialesSeleccionados.length > 0">
         <div v-for="opcion in materialesSeleccionados" :key="opcion.material.id">
-          <label>Cantidad comprada de {{ opcion.material.nombre }} - ${{ opcion.material.precio }}: </label>
+          <label>Cantidad comprada de {{ opcion.material.nombre }} - ${{ opcion.material.costo }}: </label>
           <input class="tw-bg-white" type="number" v-model="opcion.cantidad">
         </div>
       </div>
     </div>
+
+    <button class="tw-p-2 tw-bg-green-400 tw-rounded" @click="guardarCompra">Confirmar compra</button>
+
   </ion-content>
 </template>
 
 <script setup lang="ts">
-
-import {
-  IonContent,
-  IonHeader,
-  IonTitle,
-  IonToolbar,
-  IonButtons,
-  IonButton,
-  IonItem,
-  IonInput,
-  modalController,
-  IonCheckbox
-} from '@ionic/vue';
+import { materiaService } from '@/services/materiaService';
+import type { Compra } from '@/models/types';
+import { compras, detallesCompra, compraServices } from '@/services/compraService';
 import { ref } from 'vue';
+import { IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonButton, modalController } from '@ionic/vue';
+
+const emit = defineEmits<{ 'compra-actualizada': [] }>()
 
 const cancel = () => modalController.dismiss(null, 'cancel');
-const confirm = () => modalController.dismiss(name.value, 'confirm');
 
+const materialesDisponibles = ref<any[]>([])
+const fechaActual: Date = new Date();
+
+const props = defineProps<{
+  compraExistente?: Compra
+}>()
+
+let compraActual: Compra
 
 const materialesSeleccionados = ref<any[]>([]);
 
-const alternarMaterial = (event: CustomEvent, producto: object) => {
-  if (event.detail.checked) {
-    materialesSeleccionados.value.push({ producto, cantidad: 0 })
-  } else {
-    materialesSeleccionados.value = materialesSeleccionados.value.filter(
-      (item: any) => item.material.id !== material.id
-    )
-  }
-
-// Wait 
-
-const productoEstaSeleccionado = (producto: any) => {
-  return productosSeleccionados.value.some(
-    (item: any) => item.producto.id === producto.id
-  )
+async function cargarMateriales() {
+  materialesDisponibles.value = await materiaService.obtenerTodos()
 }
 
-let ventaActual: Venta
+cargarMateriales()
 
-if (props.ventaExistente) {
-  ventaActual = props.ventaExistente
-  for (const detalle of detallesVenta) {
-    if (ventaActual.id === detalle.venta.id) {
-      productosSeleccionados.value.push({ producto: detalle.producto, cantidad: detalle.cantidad });
+const manejarSeleccion = (event: Event) => {
+  const select = event.target as HTMLSelectElement
+  const seleccionados = Array.from(select.selectedOptions).map(opt => Number(opt.value))
+
+  const cantidadesExistentes: Record<number, number> = {}
+  for (const item of materialesSeleccionados.value) {
+    cantidadesExistentes[item.material.id] = item.cantidad
+  }
+
+  materialesSeleccionados.value = []
+
+  for (const materia of materialesDisponibles.value) {
+    if (seleccionados.includes(materia.id)) {
+      materialesSeleccionados.value.push({
+        material: materia,
+        cantidad: cantidadesExistentes[materia.id] ?? 0
+      })
     }
   }
 }
 
-const productoBloqueado = (producto: any) => {
-  const encontrado = productosSeleccionados.value.find(
-    (item: any) => item.producto.id === producto.id
-  )
-  return encontrado ? encontrado.cantidad > 0 : false
+if (props.compraExistente) {
+  compraActual = props.compraExistente
+  compraServices.obtenerTodos().then(detalles => {
+    for (const detalle of detalles) {
+      if (compraActual.id === detalle.compra.id) {
+        materialesSeleccionados.value.push({ material: detalle.materia, cantidad: detalle.cantidad });
+      }
+    }
+  })
 }
 
-const guardarVenta = () => {
-  if (props.ventaExistente) {
-    ventaActual = props.ventaExistente
-    for (const opcion of productosSeleccionados.value) {
-      const detalleExistente = detallesVenta.find(
-        (d: any) => d.venta.id === ventaActual.id && d.producto.id === opcion.producto.id
+const guardarCompra = () => {
+  if (props.compraExistente) {
+    compraActual = props.compraExistente
+    for (const opcion of materialesSeleccionados.value) {
+      const detalleExistente = detallesCompra.find(
+        (d: any) => d.compra.id === compraActual.id && d.material.id === opcion.material.id
       )
       if (detalleExistente) {
         detalleExistente.cantidad = opcion.cantidad
-        detalleExistente.subtotal = opcion.producto.precio * opcion.cantidad
+        detalleExistente.subtotal = opcion.material.costo * opcion.cantidad
       } else {
-        detallesVenta.push({
-          venta: ventaActual,
-          producto: opcion.producto,
+        detallesCompra.push({
+          compra: compraActual,
+          materia: opcion.material,
           cantidad: opcion.cantidad,
-          subtotal: opcion.producto.precio * opcion.cantidad
+          subtotal: opcion.material.costo * opcion.cantidad
         })
       }
     }
   } else {
-    const fechaFormateada: String = `${fechaActual.getFullYear()}-${fechaActual.getMonth() + 1}-${fechaActual.getDate()}`;
-    const horaFormateada: String = `${fechaActual.getHours()}:${fechaActual.getMinutes()}`;
-    ventas.push({ id: 3, total: 0, fecha: fechaFormateada, hora: horaFormateada })
+    const fechaFormateada: string = `${fechaActual.getFullYear()}-${fechaActual.getMonth() + 1}-${fechaActual.getDate()}`;
+    const horaFormateada: string = `${fechaActual.getHours()}:${fechaActual.getMinutes()}`;
+    compras.push({ id: compras.length + 1, total: 0, fecha: fechaFormateada, hora: horaFormateada })
 
-    for (const opcion of productosSeleccionados.value) {
-      const subtotalCal: number = opcion.producto.precio * opcion.cantidad
-      detallesVenta.push({
-        venta: ventas[ventas.length - 1],
-        producto: opcion.producto,
+    for (const opcion of materialesSeleccionados.value) {
+      const subtotalCal: number = opcion.material.costo * opcion.cantidad
+      detallesCompra.push({
+        compra: compras[compras.length - 1],
+        materia: opcion.material,
         cantidad: opcion.cantidad,
         subtotal: subtotalCal
       })
     }
   }
 
-  emit('venta-actualizada')
+  emit('compra-actualizada')
   modalController.dismiss(null, 'confirm')
 };
-
-
 </script>

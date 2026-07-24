@@ -25,7 +25,7 @@ const routes: Array<RouteRecordRaw> = [
       },
       {
         path: 'tab3',
-        component: () => import('@/views/ProductosPage.vue')
+        component: () => import('@/views/UtilidadesPage.vue')
       }
     ]
   }

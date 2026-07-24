@@ -49,7 +49,7 @@ export interface DetalleCompra {
 export interface UtilidadBruta{
     id: number
     venta: Venta
-    producto: Producto
+    compra: Compra
     fecha: string
     hora: string
 }

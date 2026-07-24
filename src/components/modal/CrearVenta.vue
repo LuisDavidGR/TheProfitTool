@@ -55,7 +55,7 @@ import {
   IonCheckbox
 } from '@ionic/vue';
 import { ref } from 'vue';
-import type { Venta } from '@/models/types';
+import type { Venta, Producto } from '@/models/types';
 
 const fechaActual: Date = new Date();
 
@@ -77,7 +77,7 @@ cargarProductos()
 
 const productosSeleccionados = ref<any[]>([]);
 
-const alternarProducto = (event: CustomEvent, producto: object) => {
+const alternarProducto = (event: CustomEvent, producto: Producto) => {
   if (event.detail.checked) {
     productosSeleccionados.value.push({ producto, cantidad: 0 })
   } else {
@@ -131,8 +131,8 @@ const guardarVenta = () => {
       }
     }
   } else {
-    const fechaFormateada: String = `${fechaActual.getFullYear()}-${fechaActual.getMonth() + 1}-${fechaActual.getDate()}`;
-    const horaFormateada: String = `${fechaActual.getHours()}:${fechaActual.getMinutes()}`;
+    const fechaFormateada: string = `${fechaActual.getFullYear()}-${fechaActual.getMonth() + 1}-${fechaActual.getDate()}`;
+    const horaFormateada: string = `${fechaActual.getHours()}:${fechaActual.getMinutes()}`;
     ventas.push({ id: 3, total: 0, fecha: fechaFormateada, hora: horaFormateada })
 
     for (const opcion of productosSeleccionados.value) {
