@@ -33,9 +33,7 @@ export interface Compra {
 export interface DetalleVenta {
     venta: Venta
     producto: Producto
-	// venta: number
-	//    producto: number   
-cantidad: number
+    cantidad: number
     subtotal: number
 }
 
@@ -46,10 +44,23 @@ export interface DetalleCompra {
     subtotal: number
 }
 
-export interface UtilidadBruta{
-    id: number
-    venta: Venta
-    compra: Compra
-    fecha: string
-    hora: string
+// export interface UtilidadBruta{
+//     id: number
+//     venta: Venta
+//     compra: Compra
+//     utilidad: number
+//     margen: number
+//     fecha: string
+//     hora: string
+// }
+export interface UtilidadPeriodo {
+  id: number
+  fechaInicio: string
+  fechaFin: string
+  totalVentas: number
+  totalCompras: number
+  utilidad: number      // totalVentas - totalCompras
+  margen: number         // (utilidad / totalVentas) × 100
+  fecha: string
+  hora: string
 }

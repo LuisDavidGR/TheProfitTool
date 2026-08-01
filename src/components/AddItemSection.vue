@@ -5,6 +5,7 @@
 
 	<span v-if="tipo === 'producto'"><ButtonAgregarProducto /></span>
 	<span v-if="tipo === 'material'"><ButtonAgregarMateria /></span>
+	<span v-if="tipo === 'utilidad'"><ButtonCrearUtilidad @utilidad-creada="emit('utilidad-creada')"/></span>
     </div>
     </div>
 
@@ -13,6 +14,10 @@
 <script setup lang="ts">
 import ButtonAgregarProducto from './buttons/ButtonAgregarProducto.vue';
 import ButtonAgregarMateria from './buttons/ButtonAgregarMateria.vue'
+import ButtonCrearUtilidad from './buttons/ButtonCrearUtilidad.vue';
 
-const props = defineProps<{ tipo: 'producto' | 'material' }>()
+const props = defineProps<{ tipo: 'producto' | 'material' | 'utilidad' }>()
+
+const emit = defineEmits<{ 'utilidad-creada': [] }>()
+
 </script>

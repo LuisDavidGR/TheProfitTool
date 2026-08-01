@@ -12,9 +12,9 @@
         </ion-toolbar>
       </ion-header>
 
-      <AddItemSection></AddItemSection>
+      <AddItemSection tipo="utilidad" @utilidad-creada="cargarUtilidades"></AddItemSection>
 
-      <ContainerUtilidades></ContainerUtilidades>
+      <ContainerUtilidades ref="containerUtilidades"></ContainerUtilidades>
 
       
 
@@ -32,4 +32,11 @@
 import AddItemSection from '@/components/AddItemSection.vue';
 import ContainerUtilidades from '@/components/ContainerUtilidades.vue';
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent } from '@ionic/vue';
+import { ref } from 'vue';
+
+const containerUtilidades = ref();
+
+const cargarUtilidades = () => {
+  containerUtilidades.value?.cargarUtilidades()
+}
 </script>

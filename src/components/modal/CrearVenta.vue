@@ -92,7 +92,7 @@ const productoEstaSeleccionado = (producto: any) => {
     (item: any) => item.producto.id === producto.id
   )
 }
-
+ 
 let ventaActual: Venta
 
 if (props.ventaExistente) {
