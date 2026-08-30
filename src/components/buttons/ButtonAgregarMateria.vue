@@ -22,18 +22,20 @@
       </ion-header>
 
       <ion-content class="modal-content">
-        <div class="tw-p-4">
-          <p>Contenido del modal</p>
-        </div>
 
-        <div class="tw-flex tw-flex-col tw-gap-1 tw-justify-center tw-w-full">
-          <input v-model="nombre" class="tw-w-3/4 tw-m-2 tw-bg-white tw-text-black" required type="text" placeholder="Nombre">
-          <input v-model="costo" class="tw-w-3/4 tw-m-2 tw-bg-white tw-text-black" required type="number" placeholder="Costo">
-          <input v-model="descripcion" class="tw-w-3/4 tw-m-2 tw-bg-white tw-text-black" required type="number" placeholder="Descripcion">
-          <textarea></textarea>
-        </div>
+
+        <div class="tw-flex tw-flex-col tw-gap-1 tw-justify-center tw-w-full tw-p-4">
+        <label for="">Nombre</label>
+          <input v-model="nombre" class="tw-w-full tw-my-2 tw-bg-white tw-text-black" required type="text" placeholder="Leche">
+        <label for="">Costo</label>
+          <input v-model="costo" class="tw-w-full tw-my-2 tw-bg-white tw-text-black" required type="number" placeholder="20">
+        <label for="">Descripcion</label>
+          <textarea  v-model="descripcion"  class="tw-w-full tw-my-2 tw-bg-white tw-text-black"  placeholder="Añade una descripcion" ></textarea>
 
         <button @click="confirmar(), presentToast('top')" class="tw-bg-green-500 tw-text-white tw-p-1 tw-rounded-md ">Confirmar</button>
+
+        </div>
+
       </ion-content>
     </IonPage>
   </ion-modal>

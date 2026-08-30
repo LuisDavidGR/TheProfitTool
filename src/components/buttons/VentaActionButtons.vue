@@ -1,12 +1,12 @@
 <template>
     <div class="tw-flex tw-justify-evenly tw-items-center tw-bg-gray-400 tw-w-full">
 
-        <div class="tw-bg-red-600 tw-pl-3 tw-pr-3 tw-m-2 tw-rounded-md tw-p-1">
+        <div class="tw-bg-red-600 tw-pl-3 tw-pr-3 tw-my-2 tw-rounded-md tw-p-1">
             <svg class="tw-w-5 tw-h-5 tw-fill-white">
                 <use xlink:href="/sprite.svg#icon-cancel"></use>
             </svg>
         </div>
-        <div @click="abrirEditar" expand="block"  class="tw-bg-blue-600 tw-pl-3 tw-pr-3 tw-m-2 tw-rounded-md tw-p-1 tw-cursor-pointer">
+        <div @click="abrirEditar" expand="block"  class="tw-bg-blue-600 tw-pl-3 tw-pr-3 tw-my-2 tw-rounded-md tw-p-1 tw-cursor-pointer">
             
 		<svg class="tw-w-5 tw-h-5 tw-fill-white">
                 <use xlink:href="/sprite.svg#icon-edit"></use>

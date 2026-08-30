@@ -2,32 +2,32 @@
   <ion-header>
     <ion-toolbar>
       <ion-buttons slot="start">
-        <ion-button color="medium" @click="cancel">Cancel</ion-button>
+        <ion-button color="medium" @click="cancel"><-</ion-button>
       </ion-buttons>
       <ion-title>Registrar compra</ion-title>
     </ion-toolbar>
   </ion-header>
   <ion-content class="ion-padding">
 
-    <div>Selecciona los materiales</div>
+    <div class="tw-font-semibold tw-my-2">Selecciona los materiales</div>
 
-    <select name="materiales" id="materiales" @change="manejarSeleccion" multiple>
-      <option v-for="materia in materialesDisponibles" :key="materia.id" :value="materia.id">
+    <select class="tw-w-full" name="materiales" id="materiales" @change="manejarSeleccion" multiple>
+      <option class="tw-p-2" v-for="materia in materialesDisponibles" :key="materia.id" :value="materia.id">
         {{ materia.nombre }}
       </option>
     </select>
 
-    <div class="tw-w-full tw-bg-white tw-mt-3 tw-text-black">
-      <div>Generacion de inputs</div>
+    <div class="tw-w-full tw-p-3 tw-bg-white tw-mt-3 tw-text-black tw-rounded-lg">
+      <div class="tw-font-semibold tw-my-1">Por cada compra realizada, ingresa la cantidad</div>
       <div v-if="materialesSeleccionados.length > 0">
         <div v-for="opcion in materialesSeleccionados" :key="opcion.material.id">
           <label>Cantidad comprada de {{ opcion.material.nombre }} - ${{ opcion.material.costo }}: </label>
-          <input class="tw-bg-white" type="number" v-model="opcion.cantidad">
+          <input class="tw-bg-white tw-w-full" type="number" v-model="opcion.cantidad">
         </div>
       </div>
     </div>
 
-    <button class="tw-p-2 tw-bg-green-400 tw-rounded" @click="guardarCompra">Confirmar compra</button>
+    <button class="tw-w-full tw-mt-3 tw-p-2 tw-bg-green-400 tw-rounded-lg" @click="guardarCompra">Confirmar compra</button>
 
   </ion-content>
 </template>
@@ -97,7 +97,7 @@ const guardarCompra = () => {
     compraActual = props.compraExistente
     for (const opcion of materialesSeleccionados.value) {
       const detalleExistente = detallesCompra.find(
-        (d: any) => d.compra.id === compraActual.id && d.material.id === opcion.material.id
+        (d: any) => d.compra.id === compraActual.id && d.materia.id === opcion.material.id
       )
       if (detalleExistente) {
         detalleExistente.cantidad = opcion.cantidad

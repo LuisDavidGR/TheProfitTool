@@ -1,5 +1,5 @@
 <template>
-  <div id="open-modal"
+  <div id="open-modal-utilidad"
     class="tw-bg-orange-400 tw-rounded-md tw-text-base tw-p-1 tw-pl-4 tw-pr-4 tw-text-white tw-shadow-md tw-cursor-pointer hover:tw-bg-orange-500">
     <svg class="tw-w-4 tw-h-4 tw-fill-current">
       <use xlink:href="/sprite.svg#icon-add"></use>
@@ -7,12 +7,12 @@
 
 
 
-    <ion-modal class="modal-producto" ref="modal" trigger="open-modal">
+    <ion-modal class="modal-producto" ref="modal" trigger="open-modal-utilidad">
       <IonPage>
 
         <ion-header>
           <ion-toolbar class="toolbar-producto">
-            <ion-title>Crea una utilidad</ion-title>
+            <ion-title>Crear una utilidad</ion-title>
             <ion-buttons slot="end">
               <ion-button @click="dismiss()">X</ion-button>
             </ion-buttons>
@@ -21,38 +21,35 @@
         <ion-content class="modal-content">
 
 
-          <div class="tw-flex tw-flex-col tw-gap-1 tw-justify-center tw-w-full">
-            <!-- <input v-model="nombre" class="tw-w-3/4 tw-m-2 tw-bg-white tw-text-black" required type="text" placeholder="Nombre">
-          <input v-model="precio" class="tw-w-3/4 tw-m-2 tw-bg-white tw-text-black" required type="number" placeholder="Precio">
-          <input v-model="stock" class="tw-w-3/4 tw-m-2 tw-bg-white tw-text-black" required type="number" placeholder="Stock">
-          <textarea></textarea> -->
+          <div class="tw-p-4 tw-flex tw-flex-col tw-gap-1 tw-justify-center tw-w-full">
 
             <label for="fecha-inicio">Fecha inicio</label>
-            <input type="date" name="fecha-inicio" id="fecha-inicio" v-model="fechaInicio">
+            <input class="tw-bg-transparent" type="date" name="fecha-inicio" id="fecha-inicio" v-model="fechaInicio">
 
             <label for="fecha-fin">Fecha fin</label>
-            <input type="date" name="fecha-fin" id="fecha-fin" v-model="fechaFin">
+            <input class="tw-bg-transparent" type="date" name="fecha-fin" id="fecha-fin" v-model="fechaFin">
 
 
             <label for="total-ventas">Total de ventas</label>
-            <input type="text" name="total-ventas" id="total-ventas" readonly v-model="totalVentas">
+            <input class="tw-bg-transparent" type="text" name="total-ventas" id="total-ventas" readonly v-model="totalVentas" placeholder="El total se mostrará una vez se calcule">
 
             <label for="total-compras">Total de compras</label>
-            <input type="text" name="total-compras" id="total-compras" readonly v-model="totalCompras">
+            <input class="tw-bg-transparent" type="text" name="total-compras" id="total-compras" readonly v-model="totalCompras" placeholder="El total se mostrará una vez se calcule">
 
             <label for="utilidad">Utilidad</label>
-            <input type="text" name="utilidad" id="utilidad" readonly v-model="utilidad">
+            <input class="tw-bg-transparent" type="text" name="utilidad" id="utilidad" readonly v-model="utilidad" placeholder="La utilidad se mostrará una vez se calcule">
 
 
             <label for="margen">Margen</label>
-            <input type="text" name="margen" id="margen" readonly v-model="margen">
-
-          </div>
-          <button @click="calcularUtilidad()"
-            class="tw-bg-green-500 tw-text-white tw-p-1 tw-rounded-md">Calcular</button>
+            <input class="tw-bg-transparent" type="text" name="margen" id="margen" readonly v-model="margen" placeholder="El margen se mostrará una vez se calcule">
+               <button @click="calcularUtilidad()"
+            class="tw-bg-green-500 tw-mt-3 tw-text-white tw-p-1 tw-rounded-md">Calcular</button>
 
           <button id="confirmarBoton" @click="crearUtilidad()"
             class="tw-bg-green-500 tw-text-white tw-p-1 tw-rounded-md">Confirmar</button>
+
+          </div>
+       
         </ion-content>
       </IonPage>
     </ion-modal>

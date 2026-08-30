@@ -2,11 +2,11 @@
     <div class="tw-flex tw-justify-center tw-items-center">
         <div class="tw-grid tw-grid-cols-2 tw-gap-1 tw-bg-slate-400 tw-w-5/6 tw-p-1 tw-rounded-xl tw-mb-5">
         
-            <div class="tw-overflow-y-auto">
+            <div>
                 <ButtonCrearVenta @venta-creada="cargarVentas" />
             </div>
 
-            <div v-for="venta in ventasAgrupadas" :key="venta.venta.id" class="tw-flex tw-justify-center tw-items-center tw-overflow-y-auto">
+            <div v-for="venta in ventasAgrupadas" :key="venta.venta.id" class="tw-flex tw-justify-center">
                 <CardVenta :grupo="venta" @venta-actualizada="cargarVentas" />
             </div>                                
         </div>
@@ -35,7 +35,7 @@ async function cargarVentas() {
     ventasPorId[detalle.venta.id].productos.push({
       producto: detalle.producto,
       cantidad: detalle.cantidad,
-      subtotal: detalle.subtotal * detalle.cantidad
+      subtotal: detalle.subtotal 
     })
   }
 

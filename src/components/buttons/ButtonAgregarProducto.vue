@@ -1,5 +1,5 @@
 <template>
-  <div id="open-modal"
+  <div id="open-modal-producto"
     class="tw-bg-green-400 tw-rounded-md tw-text-base tw-p-1 tw-pl-4 tw-pr-4 tw-text-white tw-shadow-md tw-cursor-pointer hover:tw-bg-green-500">
 
     <svg class="tw-w-4 tw-h-4 tw-fill-current">
@@ -8,7 +8,7 @@
   </div>
 
 
-  <ion-modal class="modal-producto" ref="modal" trigger="open-modal">
+  <ion-modal class="modal-producto" ref="modal" trigger="open-modal-producto">
     <IonPage>
 
       <ion-header>
@@ -20,18 +20,23 @@
         </ion-toolbar>
       </ion-header>
       <ion-content class="modal-content">
-        <div class="tw-p-4">
+        <!-- <div class="tw-p-4">
           <p>Contenido del modal</p>
+        </div> -->
+
+        <div class="tw-flex tw-flex-col tw-gap-1 tw-justify-center tw-w-full tw-p-4">
+          <label for="nombre">Nombre</label>
+          <input v-model="nombre" class="tw-w-fyll tw-my-2 tw-bg-white tw-text-black tw-outline-1" required type="text" placeholder="Hielito de coco">
+          <label for="nombre">Precio</label>
+          <input v-model="precio" class="tw-w-full tw-my-2 tw-bg-white tw-text-black" required type="number" placeholder="20">
+          <label for="nombre">Stock</label>
+          <input v-model="stock" class="tw-w-full tw-my-2 tw-bg-white tw-text-black" required type="number" placeholder="3">
+          <label for="nombre">Descripcion del producto</label>
+          <textarea class="tw-bg-transparent  tw-my-2" placeholder="Añade una descripcion"></textarea>
+                  <button @click="guardarProducto(), presentToast('top')" class="tw-bg-green-500 tw-text-white tw-w-full tw-mt-3 tw-p-1 tw-rounded-md">Confirmar</button>
         </div>
 
-        <div class="tw-flex tw-flex-col tw-gap-1 tw-justify-center tw-w-full">
-          <input v-model="nombre" class="tw-w-3/4 tw-m-2 tw-bg-white tw-text-black" required type="text" placeholder="Nombre">
-          <input v-model="precio" class="tw-w-3/4 tw-m-2 tw-bg-white tw-text-black" required type="number" placeholder="Precio">
-          <input v-model="stock" class="tw-w-3/4 tw-m-2 tw-bg-white tw-text-black" required type="number" placeholder="Stock">
-          <textarea></textarea>
-        </div>
 
-        <button @click="guardarProducto(), presentToast('top')" class="tw-bg-green-500 tw-text-white tw-p-1 tw-rounded-md">Confirmar</button>
       </ion-content>
     </IonPage>
   </ion-modal>
@@ -89,3 +94,7 @@ const presentToast = async (position: 'top' | 'middle' | 'bottom') => {
   await toast.present();
 }
 </script>
+
+<style>
+
+</style>

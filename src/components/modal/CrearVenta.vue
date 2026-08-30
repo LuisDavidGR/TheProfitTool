@@ -4,16 +4,18 @@
   <ion-header>
     <ion-toolbar>
       <ion-buttons slot="start">
-        <ion-button color="medium" @click="cancel">Cancel</ion-button>
+        <ion-button color="medium" @click="cancel"><-</ion-button>
       </ion-buttons>
-      <ion-title>Modal</ion-title>
+      <ion-title>Generar venta</ion-title>
     </ion-toolbar>
   </ion-header>
   <ion-content class="ion-padding">
 
-    <div class="tw-bg-white tw-w-full tw-mt-4">
-      <div class="tw-grid tw-grid-cols-2 tw-gap-1 tw-text-black">
-        <div class="tw-p-3" v-for="producto in productosDisponibles" :key="producto.id">
+    <div class="tw-bg-white tw-w-full tw-mt-4 tw-p-3 tw-rounded-lg">
+    <div class="tw-text-black tw-font-semibold">Seleccione los productos vendidos</div>
+      <div class="tw-grid tw-grid-cols-2 tw-gap-1 tw-mt-2
+       tw-text-black">
+        <div  v-for="producto in productosDisponibles" :key="producto.id">
           <ion-checkbox
             :disabled="productoBloqueado(producto)"
             :checked="productoEstaSeleccionado(producto)"
@@ -26,17 +28,17 @@
       </div>
     </div>
 
-    <div class="tw-w-full tw-bg-white tw-mt-3 tw-text-black">
-      <div>Generacion de inputs</div>
+    <div class="tw-w-full tw-p-3 tw-bg-white tw-mt-3 tw-text-black tw-rounded-lg">
+      <div class="tw-my-2 tw-font-semibold">Por cada producto, ingrese la cantidad vendida</div>
       <div v-if="productosSeleccionados.length > 0">
         <div v-for="opcion in productosSeleccionados" :key="opcion.producto.id">
           <label>Cantidad vendido de {{ opcion.producto.nombre }} - ${{ opcion.producto.precio }}: </label>
-          <input class="tw-bg-white" type="number" v-model="opcion.cantidad">
+          <input class="tw-bg-white tw-w-full" type="number" v-model="opcion.cantidad">
         </div>
       </div>
     </div>
 
-    <button class="tw-p-2 tw-bg-green-400 tw-rounded" @click="guardarVenta">Confirmar venta</button>
+    <button class="tw-mt-3 tw-p-2 tw-w-full tw-bg-green-400 tw-rounded" @click="guardarVenta">Confirmar venta</button>
 
   </ion-content>
 </template>
