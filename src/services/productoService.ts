@@ -1,4 +1,5 @@
 import type { Producto } from "@/models/types";
+import { materia } from "./materiaService";
 
 export const productos: Producto[] = [
   { id: 1, nombre: "Hielito de coco", precio: 20, stock: 5 },
@@ -23,7 +24,7 @@ export const productoService = {
     stock: number,
   ): Promise<void> {
     const productoNuevo: Producto = {
-      id: 10,
+      id: productos.length + 1,
       nombre: nombre,
       precio: precio,
       stock: stock,

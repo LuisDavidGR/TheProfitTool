@@ -102,6 +102,7 @@ const guardarCompra = () => {
       if (detalleExistente) {
         detalleExistente.cantidad = opcion.cantidad
         detalleExistente.subtotal = opcion.material.costo * opcion.cantidad
+
       } else {
         detallesCompra.push({
           compra: compraActual,
@@ -111,10 +112,24 @@ const guardarCompra = () => {
         })
       }
     }
+    let totalSeleccionados = 0;
+
+            for (const element of materialesSeleccionados.value) {
+        totalSeleccionados += element.material.costo * element.cantidad
+    }
+
+        compraActual.total = totalSeleccionados; 
   } else {
     const fechaFormateada: string = `${fechaActual.getFullYear()}-${fechaActual.getMonth() + 1}-${fechaActual.getDate()}`;
     const horaFormateada: string = `${fechaActual.getHours()}:${fechaActual.getMinutes()}`;
-    compras.push({ id: compras.length + 1, total: 0, fecha: fechaFormateada, hora: horaFormateada })
+
+    let nuevoId = compras.length > 0 ? (compras[compras.length - 1].id + 1) : 1;
+    let totalSeleccionados = 0;
+    for (const element of materialesSeleccionados.value) {
+        totalSeleccionados += element.material.costo * element.cantidad
+    }
+
+    compras.push({ id: nuevoId, total: totalSeleccionados, fecha: fechaFormateada, hora: horaFormateada })
 
     for (const opcion of materialesSeleccionados.value) {
       const subtotalCal: number = opcion.material.costo * opcion.cantidad

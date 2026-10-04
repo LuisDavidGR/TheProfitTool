@@ -132,10 +132,24 @@ const guardarVenta = () => {
         })
       }
     }
+    let totalNuevaVenta = 0;
+
+        for (const opcion of productosSeleccionados.value){
+      totalNuevaVenta += opcion.producto.precio * opcion.cantidad 
+    }
+    ventaActual.total = totalNuevaVenta;
   } else {
     const fechaFormateada: string = `${fechaActual.getFullYear()}-${fechaActual.getMonth() + 1}-${fechaActual.getDate()}`;
     const horaFormateada: string = `${fechaActual.getHours()}:${fechaActual.getMinutes()}`;
-    ventas.push({ id: 3, total: 0, fecha: fechaFormateada, hora: horaFormateada })
+
+    const nuevoId = ventas.length > 0 ? (ventas[ventas.length - 1].id + 1) : 1;
+    let totalNuevaVenta = 0;
+
+    for (const opcion of productosSeleccionados.value){
+      totalNuevaVenta += opcion.producto.precio * opcion.cantidad 
+    }
+
+    ventas.push({ id: nuevoId, total: totalNuevaVenta, fecha: fechaFormateada, hora: horaFormateada })
 
     for (const opcion of productosSeleccionados.value) {
       const subtotalCal: number = opcion.producto.precio * opcion.cantidad
