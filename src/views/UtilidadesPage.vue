@@ -13,7 +13,7 @@
       </ion-header>
 
       <AddItemSection tipo="utilidad" @utilidad-creada="cargarUtilidades"></AddItemSection>
-
+<FiltroPorFecha/>
       <ContainerUtilidades ref="containerUtilidades"></ContainerUtilidades>
 
       
@@ -32,6 +32,8 @@
 import AddItemSection from '@/components/AddItemSection.vue';
 import ContainerUtilidades from '@/components/ContainerUtilidades.vue';
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent } from '@ionic/vue';
+import FiltroPorFecha from '@/components/buttons/FiltroPorFecha.vue';
+
 import { ref } from 'vue';
 
 const containerUtilidades = ref();

@@ -13,6 +13,7 @@
       </ion-header>
 
       <AddItemSection tipo="material" />
+      <FiltroPorFecha/>
       <ContainerCompras />
 
     </ion-content>
@@ -23,6 +24,7 @@
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent } from '@ionic/vue';
 import AddItemSection from '@/components/AddItemSection.vue';
 import ContainerCompras from '@/components/ContainerCompras.vue';
+import FiltroPorFecha from '@/components/buttons/FiltroPorFecha.vue';
 </script>
 
 <style scoped>

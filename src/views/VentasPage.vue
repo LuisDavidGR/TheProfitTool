@@ -12,8 +12,9 @@
         </ion-toolbar>
       </ion-header>
 
-      <AddItemSection tipo="producto" />
-      <ContainerVentas />
+      <AddItemSection tipo="producto"/>
+      <FiltroPorFecha @cambio-fecha="rango = $event"/>
+      <ContainerVentas :rango="rango"/>
     </ion-content>
   </ion-page>
 </template>
@@ -22,6 +23,11 @@
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent } from '@ionic/vue';
 import AddItemSection from '@/components/AddItemSection.vue';
 import ContainerVentas from '@/components/ContainerVentas.vue';
+import FiltroPorFecha from '@/components/buttons/FiltroPorFecha.vue';
+import { ref } from 'vue';
+const rango = ref<any>({});
+
+
 </script>
 
 <style>
