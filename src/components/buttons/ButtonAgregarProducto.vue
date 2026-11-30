@@ -26,14 +26,18 @@
 
         <div class="tw-flex tw-flex-col tw-gap-1 tw-justify-center tw-w-full tw-p-4">
           <label for="nombre">Nombre</label>
-          <input v-model="nombre" class="tw-w-fyll tw-my-2 tw-bg-white tw-text-black tw-outline-1" required type="text" placeholder="Hielito de coco">
+          <input v-model="nombre" class="tw-w-fyll tw-my-2 tw-bg-white tw-text-black tw-outline-1" required type="text"
+            placeholder="Hielito de coco">
           <label for="nombre">Precio</label>
-          <input v-model="precio" class="tw-w-full tw-my-2 tw-bg-white tw-text-black" required type="number" placeholder="20">
+          <input v-model="precio" class="tw-w-full tw-my-2 tw-bg-white tw-text-black" required type="number"
+            placeholder="20">
           <label for="nombre">Stock</label>
-          <input v-model="stock" class="tw-w-full tw-my-2 tw-bg-white tw-text-black" required type="number" placeholder="3">
+          <input v-model="stock" class="tw-w-full tw-my-2 tw-bg-white tw-text-black" required type="number"
+            placeholder="3">
           <label for="nombre">Descripcion del producto</label>
           <textarea class="tw-bg-transparent  tw-my-2" placeholder="Añade una descripcion"></textarea>
-                  <button @click="guardarProducto(), presentToast('top')" class="tw-bg-green-500 tw-text-white tw-w-full tw-mt-3 tw-p-1 tw-rounded-md">Confirmar</button>
+          <button @click="guardarProducto(), presentToast('top')"
+            class="tw-bg-green-500 tw-text-white tw-w-full tw-mt-3 tw-p-1 tw-rounded-md">Confirmar</button>
         </div>
 
 
@@ -56,7 +60,8 @@ import {
   toastController
 } from '@ionic/vue';
 import { ref } from 'vue';
-import { productoService } from '@/services/productoService';
+import { /* productoService, */ productoServiceDB } from '@/services/productoService';
+import { Producto } from '@/models/types';
 
 const modal = ref();
 const dismiss = () => modal.value.$el.dismiss();
@@ -65,11 +70,17 @@ const nombre = ref();
 const precio = ref();
 const stock = ref();
 
-const guardarProducto = (): void => {
-  productoService.ingresarProducto(nombre.value, precio.value, stock.value)
+async function guardarProducto (){
+  // productoService.ingresarProducto(nombre.value, precio.value, stock.value)
+
+
+  const enviarProductoDatos = {
+     nombre: nombre.value, precio: precio.value, stock: stock.value
+  }
+  await productoServiceDB.ingresarProducto(enviarProductoDatos);
 
   async function listarProductos() {
-    const productos = await productoService.obtenerTodos()
+    const productos = await productoServiceDB.obtenerTodos()
     for (const producto of productos) {
       console.log(producto.nombre);
     }
@@ -95,6 +106,4 @@ const presentToast = async (position: 'top' | 'middle' | 'bottom') => {
 }
 </script>
 
-<style>
-
-</style>
+<style></style>
