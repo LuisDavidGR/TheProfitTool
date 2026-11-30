@@ -60,8 +60,9 @@ import {
   toastController
 } from '@ionic/vue';
 import { ref } from 'vue';
-import { materiaService } from '@/services/materiaService';
-import { logProductos } from '@/services/productoService';
+import { /* materiaService, */ materiaServiceDB } from '@/services/materiaService';
+// import { logProductos } from '@/services/productoService';
+import { Materia } from '@/models/types';
 const modal = ref();
 const dismiss = () => modal.value.$el.dismiss();
 
@@ -70,13 +71,18 @@ const costo = ref();
 const descripcion = ref();
 
 
-const confirmar = (): void => {
-  materiaService.ingresarMateria(nombre.value, costo.value, descripcion.value
-  )
+async function confirmar (){
+/*   materiaService.ingresarMateria(nombre.value, costo.value, descripcion.value
+  ) */
 
+  const enviarMaterialDatos = {
+   nombre: nombre.value, costo: costo.value, descripcion: descripcion.value
+  }
+
+  await materiaServiceDB.ingresarMateria(enviarMaterialDatos)
 
   async function procesar() {
-    const recorrer = await materiaService.obtenerTodos()
+    const recorrer = await materiaServiceDB.obtenerTodos()
     for (const materia of recorrer) {
       console.log(materia.nombre);
     }
@@ -86,7 +92,7 @@ const confirmar = (): void => {
   costo.value = "";
   descripcion.value = "";
 
-  procesar()
+  await procesar()
 
   dismiss()
 };
