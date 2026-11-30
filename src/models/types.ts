@@ -2,16 +2,15 @@ export interface Producto {
     id: number
     nombre: string
     precio: number
-    stock: number
+    stock?: number 
     descripcion?: string
 }
 
 export interface Venta {
     id: number
     total: number
-    descripcion?: string
-    fecha: string
-    hora: string
+    notas?: string
+    fechaYHora: string
     
 }
 
@@ -25,21 +24,22 @@ export interface Materia {
 export interface Compra {
     id: number
     total: number
-    descripcion?: string
-    fecha: string
-    hora: string
+    notas?: string
+    fechaYHora: string
 }
 
 export interface DetalleVenta {
-    venta: Venta
-    producto: Producto
+    id: number,
+    venta: number
+    producto: number
     cantidad: number
     subtotal: number
 }
 
 export interface DetalleCompra {
-    compra: Compra
-    materia: Materia
+    id: number,
+    compra: number
+    materia: number
     cantidad: number
     subtotal: number
 }
@@ -54,13 +54,13 @@ export interface DetalleCompra {
 //     hora: string
 // }
 export interface UtilidadPeriodo {
-  id: number
+  venta: string
+  compra: string
   fechaInicio: string
   fechaFin: string
   totalVentas: number
   totalCompras: number
   utilidad: number      // totalVentas - totalCompras
   margen: number         // (utilidad / totalVentas) × 100
-  fecha: string
-  hora: string
+  fechaCreacion: string
 }
