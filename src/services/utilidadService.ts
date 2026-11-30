@@ -1,8 +1,9 @@
-import { UtilidadPeriodo } from "@/models/types";
-import { ventas } from "@/services/ventaService";
-import { compras } from "@/services/compraService";
+import { DetalleVenta, UtilidadPeriodo } from "@/models/types";
+// import { ventas } from "@/services/ventaService";
+// import { compras } from "@/services/compraService";
+import { getDataBase } from "./db";
 
-const utilidadPeriodo: UtilidadPeriodo[] = [
+/* const utilidadPeriodo: UtilidadPeriodo[] = [
   {
     id: 1,
     fechaInicio: '2026-07-18',
@@ -11,8 +12,7 @@ const utilidadPeriodo: UtilidadPeriodo[] = [
     totalCompras: 206,
     utilidad: -6,
     margen: -3,
-    fecha: '2026-07-24',
-    hora: '14:30'
+    fechaCreacion: '2026-07-24',
   },
   {
     id: 2,
@@ -22,8 +22,7 @@ const utilidadPeriodo: UtilidadPeriodo[] = [
     totalCompras: 0,
     utilidad: 140,
     margen: 100,
-    fecha: '2026-07-22',
-    hora: '16:45'
+    fechaCreacion: '2026-07-22',
   }
 ]
 
@@ -32,28 +31,46 @@ export const utilidadService = {
     return [...utilidadPeriodo];
   },
 
-  async ingresarUtilidad(
-    fechaInicio: string,
-    fechaFin: string,
-    totalVentas: number,
-    totalCompras: number,
-    utilidad: number,
-    margen: number,
-    fecha: string,
-    hora: string
-  ): Promise<void> {
-    const utilidadNueva: UtilidadPeriodo = {
-      id: utilidadPeriodo.length + 1,
-      fechaInicio,
-      fechaFin,
-      totalVentas,
-      totalCompras,
-      utilidad,
-      margen,
-      fecha,
-      hora
-    };
+};
+ */
+export const utilidadServiceDB = {
+  async obtenerTodasLasUtilidades(): Promise<UtilidadPeriodo[]> {
+    const response = await getDataBase().query("SELECT * FROM utilidad_periodo");
 
-    utilidadPeriodo.push(utilidadNueva);
+    return (response.values ?? []) as UtilidadPeriodo[];
+  },
+
+  async ingresarUtilidad(
+    objUtilidad : Omit<UtilidadPeriodo, "id">
+  ): Promise<number> {
+    // const utilidadNueva: UtilidadPeriodo = {
+    //   id: utilidadPeriodo.length + 1,
+    //   fechaInicio,
+    //   fechaFin,
+    //   totalVentas,
+    //   totalCompras,
+    //   utilidad,
+    //   margen,
+    //   fecha,
+    //   hora
+    // };
+
+    const response = await getDataBase().run(
+      "INSERT INTO utilidad_periodo(venta, compra, fechaInicio, fechaFin, totalVentas, totalCompras, utilidad, margen, fechaCreacion) VALUES (?, ?, ?,?,?,?,?,?,?)", [
+      objUtilidad.venta,
+      objUtilidad.compra,
+      objUtilidad.fechaInicio,
+      objUtilidad.fechaFin,
+      objUtilidad.totalVentas,
+      objUtilidad.totalCompras,
+      objUtilidad.utilidad,
+      objUtilidad.margen,
+      objUtilidad.fechaCreacion
+      ] 
+    )
+
+    return response.changes?.lastId ?? -1;
+
+    // utilidadPeriodo.push(utilidadNueva);
   },
 };

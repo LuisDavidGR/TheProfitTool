@@ -1,6 +1,11 @@
 import type { Producto } from "@/models/types";
-import { materia } from "./materiaService";
+import { getDataBase } from "./db";
+import { Capacitor } from '@capacitor/core'
+import { CapacitorSQLite, SQLiteConnection } from '@capacitor-community/sqlite'
 
+const sqlite = new SQLiteConnection(CapacitorSQLite);
+
+/* 
 export const productos: Producto[] = [
   { id: 1, nombre: "Hielito de coco", precio: 20, stock: 5 },
   { id: 2, nombre: "Hielito de limon", precio: 20, stock: 5 },
@@ -31,5 +36,43 @@ export const productoService = {
     };
 
     productos.push(productoNuevo);
+  },
+}; */
+
+export const productoServiceDB = {
+  async obtenerTodos(): Promise<Producto[]> {
+    const response = await getDataBase().query("SELECT * FROM producto");
+    return (response.values ?? []) as Producto[];
+  },
+
+    async actualizarProducto(objProduct: Omit<Producto, "id">, idProducto:number): Promise<void> {
+    const response = await getDataBase().run("UPDATE producto SET nombre = ?, precio = ?, stock = ?, descripcion = ? WHERE id = ?", [
+        objProduct.nombre,
+        objProduct.precio,
+        objProduct.stock,
+        objProduct.descripcion,
+        idProducto
+    ]);
+  },
+
+    async obtenerProductosSeleccionados(productos:any): Promise<Producto[]> {
+    const response = await getDataBase().query("SELECT * FROM producto WHERE id IN (?)", productos);
+    return (response.values ?? []) as Producto[];
+  },
+
+  async ingresarProducto(objProduct: Omit<Producto, "id">): Promise<number> {
+    const response = await getDataBase().run(
+      "INSERT INTO producto (nombre, precio, stock, descripcion) VALUES (?,?,?,?)",
+      [
+        objProduct.nombre,
+        objProduct.precio,
+        objProduct.stock,
+        objProduct.descripcion,
+      ],
+    );
+      if (Capacitor.getPlatform() === 'web') {
+    await sqlite.saveToStore('sistema-ventas');
+  }
+    return response.changes?.lastId ?? -1;
   },
 };

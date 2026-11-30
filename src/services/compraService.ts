@@ -1,26 +1,150 @@
 import type { Compra } from "@/models/types";
 import type { DetalleCompra } from "@/models/types";
-import { materia } from '@/services/materiaService';
+// import { materia } from '@/services/materiaService';
+import { getDataBase } from "./db";
 
-export const compras: Compra[] = [
-	{id:1, total: 143, fecha:'2026-07-18', hora:'11:00'},	
-	{id:2, total: 63, fecha:'2026-07-21', hora:'16:30'}	
-]
 
-export const detallesCompra: DetalleCompra[] = [
-	{compra: compras[0], materia: materia[0], cantidad: 1, subtotal: 28.00},
-	{compra: compras[0], materia: materia[1], cantidad: 1, subtotal: 80.00},
-	{compra: compras[0], materia: materia[2], cantidad: 1, subtotal: 35.00},
-	{compra: compras[1], materia: materia[0], cantidad: 1, subtotal: 28.00},
-	{compra: compras[1], materia: materia[2], cantidad: 1, subtotal: 35.00}
-]
-
-export const compraServices = {
-  async obtenerTodos(): Promise<DetalleCompra[]> {
-    return detallesCompra;
+export const compraServicesDB = {
+  async obtenerTodosLosDetallesCompra(): Promise<DetalleCompra[]> {
+    const response = await getDataBase().query("SELECT * FROM detalle_compra");
+    return (response.values ?? []) as DetalleCompra[];
   },
 
-  async obtenerTodosCompra(): Promise<Compra[]> {
-	return compras;
-  }
-}
+  async obtenerInformacionCompra(compra: number): Promise<Compra[]> {
+    const response = await getDataBase().query(
+      "SELECT id, total, notas, fechaYHora FROM compra WHERE id = ?",
+      [compra],
+    );
+    return (response.values ?? []) as Compra[];
+  },
+
+  async obtenerLosMaterialesEnDetalle(compra: number): Promise<DetalleCompra[]> {
+    const response = await getDataBase().query(
+      "SELECT m.id as idMaterial, m.nombre as nombreMaterial, m.costo as costoMaterial, dc.subtotal as subtotalMaterial, dc.cantidad as cantidadMaterial FROM detalle_compra as dc INNER JOIN materia as m on dc.materia = m.id WHERE dc.compra = ? ",
+      [compra],
+    );
+    return (response.values ?? []) as DetalleCompra[];
+  },
+
+  async insertarDetalleDeCompra(
+    objDetalleCompra: Omit<DetalleCompra, "id">,
+  ): Promise<number> {
+    const response = await getDataBase().run(
+      "INSERT INTO detalle_compra (compra, materia, cantidad, subtotal) VALUES (?,?,?,?)",
+      [
+        objDetalleCompra.compra,
+        objDetalleCompra.materia,
+        objDetalleCompra.cantidad,
+        objDetalleCompra.subtotal,
+      ],
+    );
+    return response.changes?.lastId ?? -1;
+  },
+  async buscarDetalleCompra(
+    detalleCompraID: number,
+    materia: number,
+  ): Promise<DetalleCompra[]> {
+    const response = await getDataBase().query(
+      "SELECT * FROM detalle_compra WHERE compra = ? AND materia = ?",
+      [detalleCompraID, materia],
+    );
+    return (response.values ?? []) as DetalleCompra[];
+  },
+  async actualizarTotalCompra(id: number, total: number): Promise<void> {
+    await getDataBase().run("UPDATE compra SET total = ? WHERE id = ?", [
+      total,
+      id,
+    ]);
+  },
+
+
+   async buscarDetallesPorMateriales(
+    materiales: any,
+    compraActual: any,
+  ): Promise<any> {
+    if (!materiales || materiales.length === 0) return [];
+
+    const placeholders = materiales.map(() => "?").join(", ");
+    const sql = `SELECT id FROM detalle_compra WHERE compra = ? AND materia IN (${placeholders})`;
+
+    const response = await getDataBase().query(
+      sql,
+      [compraActual, ...materiales],
+    );
+
+    return (response.values ?? []) as any[];
+
+  },
+
+  async eliminarDetalleCompra(
+    detalles: number[],
+  ): Promise<void> {
+    if (!detalles || detalles.length === 0) return;
+
+    const placeholders = detalles.map(() => "?").join(", ");
+    // const placeholdersFaltantes = faltantes.map(() => "?").join(", ");
+    const sql = `DELETE FROM detalle_compra WHERE id IN (${placeholders})`;
+
+    await getDataBase().run(sql, detalles);
+  },
+
+  async buscarDetallesDeCompra(compra: any): Promise<void> {
+    await getDataBase().query(
+      "SELECT id FROM detalle_compra WHERE compra IN (?)",
+      compra,
+    );
+  },
+
+  async buscarMaterialesDeDetallesDeCompra(
+    materiales: any,
+    compraActual: any,
+  ): Promise<void> {
+    await getDataBase().query(
+      "SELECT id FROM detalle_compra WHERE materiales IN (?) AND compra = ?",
+      [materiales, compraActual],
+    );
+  },
+
+  async buscarLosDetallesDeLaCompra(compraActual: any): Promise<void> {
+    await getDataBase().query(
+      "SELECT id FROM detalle_compra WHERE  compra = ?",
+      compraActual,
+    );
+  },
+
+ 
+
+  async buscarLosDetallesDeLaCompraMateriales(compraActual: any): Promise<any> {
+    const response = await getDataBase().query(
+      "SELECT dc.id as idDetalle, m.id as idMaterial FROM detalle_compra as dc INNER JOIN materia as m ON dc.materia = m.id WHERE dc.compra = ?",
+      compraActual,
+    );
+
+    return (response.values ?? []) as any[];
+  },
+
+  async actualizarDetalleCompra(
+    detalleCompraID: number,
+    detalleCompraCantidad: number,
+    detalleCompraSubtotal: number,
+  ): Promise<void> {
+    const response = await getDataBase().run(
+      "UPDATE detalle_compra SET cantidad = (?), subtotal = (?) WHERE id = (?)",
+      [detalleCompraCantidad, detalleCompraSubtotal, detalleCompraID],
+    );
+  },
+
+  async obtenerTodasLasCompras(): Promise<Compra[]> {
+    const response = await getDataBase().query("SELECT * FROM compra");
+
+    return (response.values ?? []) as Compra[];
+  },
+
+  async insertarCompra(objCompra: Omit<Compra, "id">): Promise<number> {
+    const response = await getDataBase().run(
+      "INSERT INTO compra (total, notas, fechaYHora) VALUES (?,?,?)",
+      [objCompra.total, objCompra.notas, objCompra.fechaYHora],
+    );
+    return response.changes?.lastId ?? -1;
+  },
+};

@@ -1,6 +1,7 @@
-import type { Materia } from "@/models/types";
+import type { Materia, Producto } from "@/models/types";
+import { getDataBase } from "./db";
 
-export const materia: Materia[] = [
+/* export const materia: Materia[] = [
   { id: 1, nombre: "Leche", costo: 28, descripcion: "Leche entera 1L - Oxxo" },
   { id: 2, nombre: "Fresas", costo: 80, descripcion: "Fresas frescas 1kg - mercado" },
   { id: 3, nombre: "Coco", costo: 35, descripcion: "Coco entero - mercado" },
@@ -24,5 +25,20 @@ export const materiaService = {
     };
 
     materia.push(materiaNueva)
+  },
+}; */
+
+
+export const materiaServiceDB = {
+  async obtenerTodos(): Promise<Materia[]> {
+    const response = await getDataBase().query("SELECT id,nombre,costo FROM materia")
+    return (response.values ?? []) as Materia[];
+  },
+
+  async ingresarMateria(
+    objMateria: Omit<Materia, "id">
+  ): Promise<number> {
+    const response = await getDataBase().run("INSERT INTO materia (nombre, costo, descripcion) VALUES (?, ?, ?)", [objMateria.nombre, objMateria.costo, objMateria.descripcion])
+    return response.changes?.lastId ?? -1;
   },
 };
