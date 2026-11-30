@@ -29,14 +29,14 @@
 </template>
 
 <script setup lang="ts">
-import { utilidadService } from '@/services/utilidadService'
+import { utilidadServiceDB } from '@/services/utilidadService'
 import { ref } from 'vue'
 import UtilidadActionButtons from './buttons/UtilidadActionButtons.vue';
 
 const utilidades = ref<any[]>([]);
 
 async function cargarUtilidades() {
-  utilidades.value = await utilidadService.obtenerTodos()
+  utilidades.value = await utilidadServiceDB.obtenerTodasLasUtilidades()
 }
 
 defineExpose({ cargarUtilidades })

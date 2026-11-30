@@ -60,12 +60,16 @@ import {
   IonToolbar,
   IonTitle,
   IonPage,
-  toastController
+  toastController,
+   IonDatetime,
+  IonDatetimeButton,
+  IonPopover,
+
 } from '@ionic/vue';
 import { ref } from 'vue';
-import { utilidadService } from '@/services/utilidadService';
-import { compraServices } from '@/services/compraService';
-import { ventaServices } from '@/services/ventaService';
+import { utilidadServiceDB } from '@/services/utilidadService';
+import { compraServicesDB } from '@/services/compraService';
+import { ventaServicesDB } from '@/services/ventaService';
 import { modalController } from '@ionic/vue';
 
 const modal = ref();
@@ -87,11 +91,11 @@ const todasVentas = ref();
 const todasCompras = ref();
 
 (async function cargarVentas() {
-  ventasDisponibles.value = await ventaServices.obtenerTodosVentas()
+  ventasDisponibles.value = await ventaServicesDB.obtenerTodosLasVentas()
 })();
 
 (async function cargarCompra() {
-  comprasDisponibles.value = await compraServices.obtenerTodosCompra()
+  comprasDisponibles.value = await compraServicesDB.obtenerTodasLasCompras()
 })();
 
 

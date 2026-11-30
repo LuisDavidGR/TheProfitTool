@@ -1,3 +1,27 @@
+<style scoped>
+.fecha-picker {
+  display: block;
+  width: 100%;
+  color: inherit;
+}
+
+.fecha-picker::part(native) {
+  width: 100%;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  text-align: left;
+  justify-content: flex-start;
+}
+</style>
+
 <template>
   <div id="open-modal-utilidad"
     class="tw-bg-orange-400 tw-rounded-md tw-text-base tw-p-1 tw-pl-4 tw-pr-4 tw-text-white tw-shadow-md tw-cursor-pointer hover:tw-bg-orange-500">
@@ -23,11 +47,35 @@
 
           <div class="tw-p-4 tw-flex tw-flex-col tw-gap-1 tw-justify-center tw-w-full">
 
-            <label for="fecha-inicio">Fecha inicio</label>
-            <input class="tw-bg-transparent" type="date" name="fecha-inicio" id="fecha-inicio" v-model="fechaInicio">
+<label>Fecha inicio</label>
+<ion-datetime-button class="fecha-picker" datetime="fecha-inicio-picker"></ion-datetime-button>
 
-            <label for="fecha-fin">Fecha fin</label>
-            <input class="tw-bg-transparent" type="date" name="fecha-fin" id="fecha-fin" v-model="fechaFin">
+<ion-popover :keep-contents-mounted="true">
+  <ion-datetime
+    id="fecha-inicio-picker"
+    presentation="date"
+    locale="es-ES"
+    :first-day-of-week="1"
+    done-text="Aceptar"
+    cancel-text="Cancelar"
+    v-model="fechaInicio"
+  ></ion-datetime>
+</ion-popover>
+
+<label>Fecha fin</label>
+<ion-datetime-button class="fecha-picker" datetime="fecha-fin-picker"></ion-datetime-button>
+
+<ion-popover :keep-contents-mounted="true">
+  <ion-datetime
+    id="fecha-fin-picker"
+    presentation="date"
+    locale="es-ES"
+    :first-day-of-week="1"
+    done-text="Aceptar"
+    cancel-text="Cancelar"
+    v-model="fechaFin"
+  ></ion-datetime>
+</ion-popover>
 
 
             <label for="total-ventas">Total de ventas</label>
@@ -66,12 +114,17 @@ import {
   IonToolbar,
   IonTitle,
   IonPage,
-  toastController
+  toastController,
+     IonDatetime,
+  IonDatetimeButton,
+  IonPopover,
+
 } from '@ionic/vue';
 import { ref } from 'vue';
-import { utilidadService } from '@/services/utilidadService';
-import { compraServices } from '@/services/compraService';
-import { ventaServices } from '@/services/ventaService';
+import {/*  utilidadService, */ utilidadServiceDB } from '@/services/utilidadService';
+import { compraServicesDB } from '@/services/compraService';
+import { ventaServicesDB } from '@/services/ventaService';
+import { UtilidadPeriodo } from '@/models/types';
 
 const modal = ref();
 const dismiss = () => modal.value.$el.dismiss();
@@ -90,11 +143,11 @@ const margen = ref();
 
 
 (async function cargarVentas() {
-  ventasDisponibles.value = await ventaServices.obtenerTodosVentas()
+  ventasDisponibles.value = await ventaServicesDB.obtenerTodosLasVentas();
 })();
 
 (async function cargarCompra() {
-  comprasDisponibles.value = await compraServices.obtenerTodosCompra()
+  comprasDisponibles.value = await compraServicesDB.obtenerTodasLasCompras();
 })();
 
 
@@ -102,9 +155,17 @@ const totalVentas = ref();
 const totalCompras = ref();
 
 const calcularUtilidad = () => {
-  const ventasEnRango = ventasDisponibles.value.filter(v => v.fecha >= fechaInicio.value && v.fecha <= fechaFin.value)
+  const ventasEnRango = ventasDisponibles.value.filter(v => v.fechaYHora >= fechaInicio.value && v.fechaYHora <= fechaFin.value)
+  const comprasEnRango = comprasDisponibles.value.filter(c => c.fechaYHora >= fechaInicio.value && c.fechaYHora <= fechaFin.value)
 
-  const comprasEnRango = comprasDisponibles.value.filter(c => c.fecha >= fechaInicio.value && c.fecha <= fechaFin.value)
+        console.log("ventasR",ventasEnRango);
+      console.log("comprasR",comprasEnRango);
+
+      const obtenerIdVentas = ventasEnRango.map((venta:any)=>{return venta.id});
+        console.log("ventasRids",obtenerIdVentas);
+
+        console.log("ventasA", JSON.stringify(obtenerIdVentas));
+        
 
   totalVentas.value = ventasEnRango.reduce((suma, v) => suma + v.total, 0)
   totalCompras.value = comprasEnRango.reduce((suma, c) => suma + c.total, 0)
@@ -134,20 +195,30 @@ async function crearUtilidad(): Promise<void> {
 
     } else {
       const fechaActual = new Date();
-
+  const ventasEnRangoGuardar = ventasDisponibles.value.filter(v => v.fechaYHora >= fechaInicio.value && v.fechaYHora <= fechaFin.value)
+  const comprasEnRangoGuardar = comprasDisponibles.value.filter(c => c.fechaYHora >= fechaInicio.value && c.fechaYHora <= fechaFin.value)
       const fechaFormateada: string = `${fechaActual.getFullYear()}-${fechaActual.getMonth() + 1}-${fechaActual.getDate()}`;
-      const horaFormateada: string = `${fechaActual.getHours()}:${fechaActual.getMinutes()}`;
 
-      await utilidadService.ingresarUtilidad(
-        fechaInicio.value,
-        fechaFin.value,
-        totalVentas.value,
-        totalCompras.value,
-        utilidad.value,
-        margen.value,
-        fechaFormateada,
-        horaFormateada
+      console.log("ventas",ventasEnRangoGuardar);
+      console.log("compras",comprasEnRangoGuardar);
+      
+      const obtenerIdVentas = ventasEnRangoGuardar.map((venta:any)=>{return venta.id});
+      const obtenerIdCompras = comprasEnRangoGuardar.map((compra:any)=>{return compra.id});
 
+      const enviarDatosUtilidad : UtilidadPeriodo= {
+        "venta": JSON.stringify(obtenerIdCompras),
+        "compra": JSON.stringify(obtenerIdVentas),
+        "fechaInicio":fechaInicio.value,
+        "fechaFin":fechaFin.value,
+        "totalVentas":totalVentas.value,
+        "totalCompras":totalCompras.value,
+        "utilidad":utilidad.value,
+        "margen":margen.value,
+        "fechaCreacion":fechaFormateada,
+      }
+
+      await utilidadServiceDB.ingresarUtilidad(
+        enviarDatosUtilidad
       )
       presentToast('top')
 
