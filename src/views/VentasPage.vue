@@ -5,7 +5,7 @@
         <ion-title>¡Bienvenido! LuisDgr</ion-title>
       </ion-toolbar>
     </ion-header>
-    <ion-content :fullscreen="true" class="tw-bg-slate-300">
+    <ion-content :fullscreen="true" class="background-content">
       <ion-header collapse="condense">
         <ion-toolbar>
           <ion-title size="large">Ventas</ion-title>
@@ -30,7 +30,12 @@ const rango = ref<any>({});
 
 </script>
 
-<style>
+<style scoped>
+
+.background-content {
+  --background: #b8e6fe;
+}
+
   ion-modal {
     --height: 50%;
     --border-radius: 16px;
