@@ -17,6 +17,27 @@ $RECYCLE.BIN/
 log.txt
 npm-debug.log*
 
+.env
+.env.*
+!.env.example
+
+*.jks
+*.keystore
+android/keystore.properties
+
+google-services.json
+
+*.apk
+*.aab
+*.tsbuildinfo
+
+tests/e2e/videos/
+tests/e2e/screenshots/
+cypress/screenshots/
+cypress/videos/
+
+Untilted
+
 /.idea
 /.ionic
 /.sass-cache
