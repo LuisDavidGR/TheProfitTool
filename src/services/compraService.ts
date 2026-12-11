@@ -18,6 +18,8 @@ export const compraServicesDB = {
     return (response.values ?? []) as Compra[];
   },
 
+
+
   async obtenerLosMaterialesEnDetalle(compra: number): Promise<DetalleCompra[]> {
     const response = await getDataBase().query(
       "SELECT m.id as idMaterial, m.nombre as nombreMaterial, m.costo as costoMaterial, dc.subtotal as subtotalMaterial, dc.cantidad as cantidadMaterial FROM detalle_compra as dc INNER JOIN materia as m on dc.materia = m.id WHERE dc.compra = ? ",
@@ -147,4 +149,43 @@ export const compraServicesDB = {
     );
     return response.changes?.lastId ?? -1;
   },
+
+  async buscarCompraEnLaMismaFecha(fecha: string): Promise<boolean> {
+  const response = await getDataBase().query(
+    "SELECT 1 FROM compra WHERE DATE(fechaYHora) = ? LIMIT 1",
+    [fecha],
+  )
+  return (response.values?.length ?? 0) > 0;
+},
+
+    async obtenerParaMandarAgrupar({fecha, limite} : any) : Promise<any> {
+      const condiciones: string[] = [];
+      const params: (string | number)[] = [];
+
+
+      if(fecha) {condiciones.push("DATE(fechaYHora) = ?"); params.push(fecha)}
+ 
+      const where = condiciones.length ? `WHERE ${condiciones[0]}` : ''
+      const sqlLimite = limite ? 'LIMIT ?' : '';
+      if (limite) params.push(limite);
+
+      const sql = `
+          SELECT c.id AS compra_id, c.total AS total, c.fechaYHora as fechaYHora, c.notas as notas, dc.id AS detalle_compra_id , dc.cantidad AS cantidad, dc.subtotal AS subtotal, m.nombre AS materia
+          FROM (
+            SELECT * 
+            FROM compra 
+            ${where}
+            ORDER BY fechaYHora DESC
+            ${sqlLimite}
+          ) AS c 
+          JOIN detalle_compra AS dc ON c.id = dc.compra
+          JOIN materia AS m ON dc.materia = m.id
+          ORDER BY c.fechaYHora DESC; `;
+
+
+    const response = await getDataBase().query(
+      sql, params
+    )
+      return (response.values ?? []) as any[];
+    },
 };

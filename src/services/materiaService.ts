@@ -31,7 +31,7 @@ export const materiaService = {
 
 export const materiaServiceDB = {
   async obtenerTodos(): Promise<Materia[]> {
-    const response = await getDataBase().query("SELECT id,nombre,costo FROM materia")
+    const response = await getDataBase().query("SELECT id,nombre,costo, descripcion FROM materia")
     return (response.values ?? []) as Materia[];
   },
 
@@ -41,4 +41,20 @@ export const materiaServiceDB = {
     const response = await getDataBase().run("INSERT INTO materia (nombre, costo, descripcion) VALUES (?, ?, ?)", [objMateria.nombre, objMateria.costo, objMateria.descripcion])
     return response.changes?.lastId ?? -1;
   },
+
+  async actualizarMateria(objMateria: Omit<Materia, "id">, idMateria:number): Promise<any> {
+    console.log("q",idMateria);
+    console.log("r",objMateria);
+    
+    const response = await getDataBase().run("UPDATE materia SET nombre = ?, costo = ?, descripcion = ? WHERE id = ?", [
+        objMateria.nombre,
+        objMateria.costo,
+        objMateria.descripcion,
+        idMateria
+    ]);
+    console.log("nume",response.changes?.lastId);
+    
+    return response.changes?.lastId ?? null;
+  },
+  
 };

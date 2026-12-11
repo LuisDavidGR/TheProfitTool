@@ -2,48 +2,6 @@ import type { Venta } from "@/models/types";
 import type { DetalleVenta } from "@/models/types";
 import type { Producto } from "@/models/types";
 import { getDataBase } from "./db";
-/* 
-export const ventas: Venta[] = [
-  { id: 1, total: 60, fecha: "2026-07-20", hora: "10:30" },
-  { id: 2, total: 100, fecha: "2026-07-22", hora: "14:15" },
-  { id: 3, total: 40, fecha: "2026-07-24", hora: "09:45" },
-];
-
-export const detallesVenta: DetalleVenta[] = [
-  { venta: ventas[0], producto: productos[0], cantidad: 1, subtotal: 20 },
-  { venta: ventas[0], producto: productos[1], cantidad: 1, subtotal: 20 },
-  { venta: ventas[0], producto: productos[2], cantidad: 1, subtotal: 20 },
-  { venta: ventas[1], producto: productos[1], cantidad: 2, subtotal: 40 },
-  { venta: ventas[1], producto: productos[2], cantidad: 2, subtotal: 40 },
-  { venta: ventas[1], producto: productos[0], cantidad: 1, subtotal: 20 },
-  { venta: ventas[2], producto: productos[0], cantidad: 2, subtotal: 40 },
-];
-
-export const ventaServices = {
-  async obtenerTodos(): Promise<DetalleVenta[]> {
-    return detallesVenta;
-  },
-  async obtenerTodosVentas(): Promise<Venta[]> {
-    return ventas;
-  },
-};
- */
-
-
-/* 
-select p.nombre, p.precio, v.total, dv.subtotal, dv.cantidad
-from detalle_venta as dv
-inner join producto as p on dv.producto = p.id
-inner join venta as v on dv.venta = v.id
-where venta = ?
-*/
-
-/* 
-select p.nombre, p.precio, dv.subtotal, dv.cantidad
-from detalle_venta as dv
-inner join producto as p on dv.producto = p.id
-where dv.venta = ?
-*/
 
 export const ventaServicesDB = {
   async obtenerTodosLosDetallesVenta(): Promise<DetalleVenta[]> {
@@ -71,21 +29,35 @@ export const ventaServicesDB = {
       return (response.values ?? []) as any[];
     },
 
+    async buscarVentaEnLaMismaFecha(fecha:string): Promise<any>{
+      const response = await getDataBase().query("SELECT 1 FROM venta WHERE DATE(fechaYHora) = ? LIMIT 1", [fecha]);
+      
+      return (response.values?.length ?? 0) > 0;
+    },
+
     async obtenerParaMandarAgrupar({fecha, limite} : any) : Promise<any> {
       const condiciones: string[] = [];
       const params: (string | number)[] = [];
     
-      const where = condiciones.length ? `WHERE ${condiciones.join(' AND ')}` : ''
+/*   if (desde) { condiciones.push('fechaYHora >= ?'); params.push(desde) }
+  if (hasta) { condiciones.push('fechaYHora <= ?'); params.push(hasta) } */
+
+      if(fecha) {condiciones.push("DATE(fechaYHora) = ?"); params.push(fecha)}
+
+/*       const where = condiciones.length ? `WHERE ${condiciones.join(' AND ')}` : ''
+ */      
+      const where = condiciones.length ? `WHERE ${condiciones[0]}` : ''
       const sqlLimite = limite ? 'LIMIT ?' : '';
       if (limite) params.push(limite);
 
       const sql = `
-          SELECT v.id AS venta, v.total AS total, dv.id AS detalle_venta, dv.cantidad AS CANTIDAD, dv.subtotal AS subtotal, p.nombre AS producto
+          SELECT v.id AS venta_id, v.total AS total, v.fechaYHora as fechaYHora, v.notas as notas, dv.id AS detalle_venta_id , dv.cantidad AS cantidad, dv.subtotal AS subtotal, p.nombre AS producto
           FROM (
             SELECT * 
             FROM venta 
+            ${where}
             ORDER BY fechaYHora DESC
-            LIMIT 5
+            ${sqlLimite}
           ) AS v 
           JOIN detalle_venta AS dv ON v.id = dv.venta
           JOIN producto AS p ON dv.producto = p.id
@@ -93,17 +65,8 @@ export const ventaServicesDB = {
 
 
     const response = await getDataBase().query(
-      sql
+      sql, params
     )
-    /* 
-    
-    const response = await getDataBase().query(
-      sql,
-      [ventaActual, ...productos],
-    );
-
-    return (response.values ?? []) as any[];
-    */
       return (response.values ?? []) as any[];
     },
 

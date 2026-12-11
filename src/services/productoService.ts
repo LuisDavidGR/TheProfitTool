@@ -45,7 +45,7 @@ export const productoServiceDB = {
     return (response.values ?? []) as Producto[];
   },
 
-    async actualizarProducto(objProduct: Omit<Producto, "id">, idProducto:number): Promise<void> {
+    async actualizarProducto(objProduct: Omit<Producto, "id">, idProducto:number): Promise<any> {
     const response = await getDataBase().run("UPDATE producto SET nombre = ?, precio = ?, stock = ?, descripcion = ? WHERE id = ?", [
         objProduct.nombre,
         objProduct.precio,
@@ -53,6 +53,8 @@ export const productoServiceDB = {
         objProduct.descripcion,
         idProducto
     ]);
+
+    return response.changes?.lastId ?? null;
   },
 
     async obtenerProductosSeleccionados(productos:any): Promise<Producto[]> {

@@ -1,4 +1,4 @@
-import { DetalleVenta, UtilidadPeriodo } from "@/models/types";
+import { UtilidadPeriodo } from "@/models/types";
 // import { ventas } from "@/services/ventaService";
 // import { compras } from "@/services/compraService";
 import { getDataBase } from "./db";
@@ -39,6 +39,25 @@ export const utilidadServiceDB = {
 
     return (response.values ?? []) as UtilidadPeriodo[];
   },
+   async filtrarPorFecha({fecha, limite} : any) : Promise<any> {
+      const condiciones: string[] = [];
+      const params: (string | number)[] = [];
+
+
+      if(fecha) {condiciones.push("DATE(fechaCreacion) = ?"); params.push(fecha)}
+ 
+      const where = condiciones.length ? `WHERE ${condiciones[0]}` : ''
+      const sqlLimite = limite ? 'LIMIT ?' : '';
+      if (limite) params.push(limite);
+
+      const sql = `SELECT * FROM utilidad_periodo ${where} ORDER BY fechaCreacion DESC  ${sqlLimite}`;
+
+
+    const response = await getDataBase().query(
+      sql, params
+    )
+      return (response.values ?? []) as any[];
+    },
 
   async ingresarUtilidad(
     objUtilidad : Omit<UtilidadPeriodo, "id">
@@ -73,4 +92,39 @@ export const utilidadServiceDB = {
 
     // utilidadPeriodo.push(utilidadNueva);
   },
+
+      async obtenerFecha({fecha, limite} : any) : Promise<any> {
+      const condiciones: string[] = [];
+      const params: (string | number)[] = [];
+    
+/*   if (desde) { condiciones.push('fechaYHora >= ?'); params.push(desde) }
+  if (hasta) { condiciones.push('fechaYHora <= ?'); params.push(hasta) } */
+
+      if(fecha) {condiciones.push("DATE(fechaYHora) = ?"); params.push(fecha)}
+
+/*       const where = condiciones.length ? `WHERE ${condiciones.join(' AND ')}` : ''
+ */      
+      const where = condiciones.length ? `WHERE ${condiciones[0]}` : ''
+      const sqlLimite = limite ? 'LIMIT ?' : '';
+      if (limite) params.push(limite);
+
+      const sql = `
+          SELECT v.id AS venta_id, v.total AS total, v.fechaYHora as fechaYHora, v.notas as notas, dv.id AS detalle_venta_id , dv.cantidad AS cantidad, dv.subtotal AS subtotal, p.nombre AS producto
+          FROM (
+            SELECT * 
+            FROM venta 
+            ${where}
+            ORDER BY fechaYHora DESC
+            ${sqlLimite}
+          ) AS v 
+          JOIN detalle_venta AS dv ON v.id = dv.venta
+          JOIN producto AS p ON dv.producto = p.id
+          ORDER BY v.fechaYHora DESC; `;
+
+
+    const response = await getDataBase().query(
+      sql, params
+    )
+      return (response.values ?? []) as any[];
+    },
 };

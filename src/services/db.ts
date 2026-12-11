@@ -10,6 +10,7 @@ let dataBase: SQLiteDBConnection;
 }
  */
 import { Capacitor } from '@capacitor/core';
+import { ahoraTijuana } from '../utils/fechaTijuana';
 
 export async function initDB() {
   if (Capacitor.getPlatform() === 'web') {
@@ -20,6 +21,39 @@ export async function initDB() {
   dataBase = await sqlite.createConnection('sistema-ventas', false, 'no-encryption',1,false);
   await dataBase.open();
   await createTables();
+  await migrarFechasALocalTijuana();
+}
+
+function tieneZonaHoraria(valor: string): boolean {
+  return /[zZ]$|[+-]\d{2}:\d{2}$/.test(valor);
+}
+
+async function migrarFechasALocalTijuana(): Promise<void> {
+  const tablas = ['venta', 'compra'];
+  let actualizados = 0;
+
+  for (const tabla of tablas) {
+    const { values } = await dataBase.query(`SELECT id, fechaYHora FROM ${tabla}`);
+
+    for (const fila of values ?? []) {
+      const valor = fila.fechaYHora as string | null;
+
+      if (!valor || !tieneZonaHoraria(valor)) continue;
+
+      const fecha = new Date(valor);
+      if (Number.isNaN(fecha.getTime())) continue;
+
+      await dataBase.run(
+        `UPDATE ${tabla} SET fechaYHora = ? WHERE id = ?`,
+        [ahoraTijuana(fecha), fila.id]
+      );
+      actualizados += 1;
+    }
+  }
+
+  if (actualizados > 0 && Capacitor.getPlatform() === 'web') {
+    await sqlite.saveToStore('sistema-ventas');
+  }
 }
 
 async function createTables() : Promise<void> {
