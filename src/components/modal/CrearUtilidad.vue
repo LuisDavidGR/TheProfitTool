@@ -1,10 +1,10 @@
 <template>
 
-  <ion-modal class="modal-producto" ref="modal" trigger="open-modal">
+  <ion-modal class="modal-component" ref="modal" trigger="open-modal">
     <IonPage>
 
       <ion-header>
-        <ion-toolbar class="toolbar-producto">
+        <ion-toolbar class="toolbar-component">
           <ion-title>Crea un producto</ion-title>
           <ion-buttons slot="end">
             <ion-button @click="cancel">X</ion-button>

@@ -2,16 +2,16 @@
 
 <template>
   <ion-header>
-    <ion-toolbar>
+    <ion-toolbar class="modal-fullscreen-toolbar">
       <ion-buttons slot="start">
         <ion-button color="medium" @click="cancel">X</ion-button>
       </ion-buttons>
       <ion-title>{{ textoBotonTitle }}</ion-title>
     </ion-toolbar>
   </ion-header>
-  <ion-content class="ion-padding">
+  <ion-content class="modal-fullscreen-content ion-padding">
 
-    <div class="tw-bg-white tw-w-full tw-mt-4 tw-p-3 tw-rounded-lg">
+    <div class="tw-bg-white tw-w-full tw-mt-4 tw-p-3 tw-rounded-lg shadow-aesthetic">
       <div class="tw-text-black tw-font-semibold" @click="">Seleccione los productos vendidos</div>
       <div class="tw-grid tw-grid-cols-2 tw-gap-1 tw-mt-2
        tw-text-black">
@@ -24,17 +24,20 @@
       </div>
     </div>
     <!--FIX:  -->
-    <button class="tw-mt-3 tw-p-2 tw-w-full tw-bg-blue-400 tw-rounded" @click="editarProductos = true">Editar los
+    <button class="tw-my-4 tw-p-2 tw-w-full tw-bg-cyan-600 tw-rounded shadow-standard-bottom tw-text-md tw-font-extrabold" @click="editarProductos = true">Editar los
       productos</button>
 
-    <div class="tw-w-full tw-p-3 tw-bg-white tw-mt-3 tw-text-black tw-rounded-lg">
+
+    <span class="tw-text-black tw-font-bold tw-text-lg">Total: ${{ totalReactivo() }}</span> 
+
+    <div class="tw-w-full tw-p-3 tw-bg-white tw-mt-3 tw-text-black tw-rounded-lg shadow-aesthetic">
       <div class="tw-my-2 tw-font-semibold">Por cada producto, ingrese la cantidad vendida</div>
       <div v-if="productosSeleccionados.length > 0">
         <div v-for="opcion in productosSeleccionados" :key="opcion.producto.id">
           <label>Cantidad vendido de {{ opcion.producto.nombre }} - ${{
             opcion.producto.precio }}: </label>
           <input class="tw-bg-white tw-w-full tw-p-3" type="number" v-model="opcion.cantidad"
-            @change="desmarcarCheckBox(opcion)">
+            @change="desmarcarCheckBox(opcion)" >
 
         </div>
         <label>Descripción: </label>
@@ -45,15 +48,15 @@
       </div>
     </div>
 
-    <button class="tw-mt-3 tw-p-2 tw-w-full tw-bg-green-400 tw-rounded" @click="guardarVenta">{{ textoBoton
+    <button class="tw-my-6 tw-p-2 tw-w-full tw-text-md tw-font-extrabold tw-bg-emerald-400 tw-rounded shadow-standard-bottom" @click="guardarVenta">{{ textoBoton
       }}</button>
 
   </ion-content>
 
-  <ion-modal class="modal-producto" :is-open="editarProductos" @did-dismiss="editarProductos = false">
+  <ion-modal class="modal-component" :is-open="editarProductos" @did-dismiss="editarProductos = false">
     <ion-header>
-      <ion-toolbar>
-        <ion-title> Detalle
+      <ion-toolbar class="toolbar-component">
+        <ion-title> Editar productos
         </ion-title>
         <ion-buttons slot="end">
           <ion-button @click="editarProductos = false">Cerrar</ion-button>
@@ -61,26 +64,39 @@
       </ion-toolbar>
     </ion-header>
 
+     <!--      <label for="nombre">Nombre</label>
+          <input v-model="nombre" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-outline-1 tw-rounded-md tw-p-3" required type="text"
+            placeholder="Añade un nombre">
+          <label for="nombre">Precio</label>
+          <input v-model="precio" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3" required type="number"
+            placeholder="Añade un precio al producto">
+          <label for="nombre">Stock</label>
+          <input v-model="stock" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3" required type="number"
+            placeholder="Añade la cantidad de producto">
+          <label for="nombre">Descripcion del producto</label>
+          <textarea class="tw-bg-transparent tw-border tw-rounded-md tw-p-3 tw-my-2" placeholder="Añade una descripcion"></textarea>
+          <button @click="guardarProducto(), presentToast('top')"
+            class="tw-bg-emerald-400 tw-text-white tw-w-full tw-my-4 tw-p-2 tw-font-bold tw-rounded-md">Confirmar</button> -->
+
     <ion-content class="modal-content">
-      <div class="tw-p-4 tw-flex-col tw-flex" v-for="producto in productosDisponibles" :key="producto.id">
-        <label>Nombre del producto:
-          <input type="text" v-model="producto.nombre">
-        </label>
+    <div class="tw-flex tw-flex-col tw-gap-1 tw-justify-center tw-w-full tw-p-4" v-for="producto in productosDisponibles" :key="producto.id">
 
-        <label>Precio:
-          <input type="number" v-model="producto.precio">
-        </label>
+        <label>Nombre del producto: </label>
+           <input v-model="producto.nombre" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-outline-1 tw-rounded-md tw-p-3 tw-border" required type="text"
+            placeholder="Añade un nombre">
 
-        <label>Stock:
-          <input type="number" v-model="producto.stock">
-        </label>
+        <label>Precio: </label>
+          <input type="number" v-model="producto.precio" class="tw-w-full tw-border tw-my-2 tw-bg-white tw-text-black tw-outline-1 tw-rounded-md tw-p-3" >
 
-        <label>Descripcion:
-          <input type="text" v-model="producto.descripcion">
-        </label>
+        <label>Stock: </label><label for=""></label>
+          <input type="number" v-model="producto.stock" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-outline-1 tw-rounded-md tw-p-3 tw-border">
 
-        <button @click="actualizarDatosProductos(producto.id)">Cambiar</button>
+        <label>Descripcion: </label>
+          <textarea v-model="producto.descripcion" class="tw-w-full tw-my-2 tw-border tw-bg-white tw-text-black tw-outline-1 tw-rounded-md tw-p-3"> </textarea>
+
+        <button @click="actualizarDatosProductos(producto.id)" class="tw-bg-emerald-400 tw-text-white tw-w-full tw-my-4 tw-p-2 tw-font-bold tw-rounded-md">Cambiar</button>
       </div>
+
     </ion-content>
   </ion-modal>
 </template>
@@ -96,12 +112,13 @@ import {
   IonButtons,
   IonButton,
   modalController,
-  IonCheckbox
+  IonCheckbox,
+  toastController
 } from '@ionic/vue';
 import { computed, onMounted, ref } from 'vue';
 import type { Venta, Producto } from '@/models/types';
+import { ahoraTijuana } from '@/utils/fechaTijuana';
 
-const fechaActual: Date = new Date();
 
 const props = defineProps<{
   ventaExistente?: Venta
@@ -114,6 +131,7 @@ const cancel = () => modalController.dismiss(null, 'cancel');
 const productosDisponibles = ref<any[]>([]);
 const productosSeleccionados = ref<any[]>([]);
 const notas = ref();
+const total = ref();
 let ventaActual: Venta;
 let buttonText = "";
 let esEdicion = computed(() => Boolean(props.ventaExistente));
@@ -133,14 +151,25 @@ async function actualizarDatosProductos(idProducto: number) {
   const obtenerValoresDelProducto = productosDisponibles.value.find((producto: any) => producto.id == idProducto);
   console.log(obtenerValoresDelProducto);
 
+  if((obtenerValoresDelProducto.nombre == '' || obtenerValoresDelProducto.nombre == undefined) || (obtenerValoresDelProducto.precio == 0 || obtenerValoresDelProducto.precio < 0 || obtenerValoresDelProducto.precio == undefined)){
+    await toastNoneValue('top', '¡Error, no puedes dejar campos vacios!')
+    return;
+  }
+
   const enviarDatos = {
     nombre: obtenerValoresDelProducto.nombre,
     precio: Number(obtenerValoresDelProducto.precio),
     stock: Number(obtenerValoresDelProducto.stock),
     descripcion: obtenerValoresDelProducto.descripcion,
   }
-  await productoServiceDB.actualizarProducto(enviarDatos, idProducto);
+  const response = await productoServiceDB.actualizarProducto(enviarDatos, idProducto);
 
+  if(response != null){
+    console.log("?");
+    
+    await actualizacionProducto('top', obtenerValoresDelProducto.nombre);
+    editarProductos.value = false;
+  }
 }
 
 async function inicializarVenta() { // Función que carga los productos de una venta en edicion y si no es asi solo carga los productos
@@ -188,10 +217,11 @@ const productoEstaSeleccionado = (producto: any) => {
 
 
 const desmarcarCheckBox = (opcion: any) => {
+  
   if (Number(opcion.cantidad) <= 0) {
     productosSeleccionados.value = productosSeleccionados.value.filter((value: any) => value.producto.id !== opcion.producto.id);
   }
-  return
+  return;
 }
 
 const productoBloqueado = (producto: any) => {
@@ -203,9 +233,17 @@ const productoBloqueado = (producto: any) => {
 
 async function guardarVenta() {
 
-  if (productosSeleccionados.value.length == 0) return;
-  if (!productosSeleccionados.value.some(v => Number(v.cantidad) > 0)) return;
+  if (productosSeleccionados.value.length == 0) {
+    await toastNoneValue('top', '¡No se puede crear una venta sin productos seleccionados!');
+    return;
+  }
+  
+  if (productosSeleccionados.value.some(v => Number(v.cantidad) <= 0)) {
 
+  await toastNoneValue('top', '¡No se pueden crear ventas cantidad vendida de 0!');
+  
+  return;
+ }
   if (props.ventaExistente) {
     ventaActual = props.ventaExistente
     for (const opcion of productosSeleccionados.value.filter((value: any) => value.cantidad > 0)) {
@@ -259,7 +297,6 @@ async function guardarVenta() {
     await ventaServicesDB.actualizarTotalVenta(ventaActual.id, totalNuevaVenta);
 
   } else {
-    const fechaFormateada: string = `${fechaActual.getFullYear()}-${fechaActual.getMonth() + 1}-${fechaActual.getDate()}`;
     buttonText = "Confirmar la venta";
 
     // const nuevoId = ventas.length > 0 ? (ventas[ventas.length - 1].id + 1) : 1;
@@ -269,7 +306,7 @@ async function guardarVenta() {
       totalNuevaVenta += opcion.producto.precio * opcion.cantidad
     }
 
-    let venta = await ventaServicesDB.insertarVenta({ total: totalNuevaVenta, notas: notas.value, fechaYHora: fechaActual.toISOString() })
+    let venta = await ventaServicesDB.insertarVenta({ total: totalNuevaVenta, notas: notas.value, fechaYHora: ahoraTijuana() })
 
     //Devuelve array
     for (const opcion of productosSeleccionados.value) {
@@ -285,4 +322,39 @@ async function guardarVenta() {
   emit('venta-actualizada')
   modalController.dismiss(null, 'confirm')
 }
+
+function totalReactivo() {
+    let total = 0;
+    for (const opcion of productosSeleccionados.value) {
+      total += opcion.producto.precio * opcion.cantidad;
+    } 
+
+    if(total < 0) total = 0;
+    return total;
+}
+
+const toastNoneValue = async (position: "top" | "middle" | "bottom", message:string) => {
+  const toast = await toastController.create({
+    message: message,
+    duration: 3000,
+    position: position,
+    cssClass: 'error-toast'
+
+  });
+
+  await toast.present();
+};
+
+
+
+const actualizacionProducto = async (position: "top" | "middle" | "bottom", message:string) => {
+  const toast = await toastController.create({
+    message: `¡El producto "${message}" ha sido actualizado con éxito!`,
+    duration: 3000,
+    position: position,
+    cssClass: 'successful-toast'
+  });
+
+  await toast.present();
+};
 </script>
