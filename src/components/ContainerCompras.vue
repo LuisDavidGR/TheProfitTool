@@ -1,14 +1,20 @@
 <template>
-  <div class="tw-flex tw-justify-center tw-items-center  tw-w-full">
-    <div class="tw-gap-1 tw-bg-slate-400 tw-w-5/6 tw-p-1 tw-rounded-xl tw-mb-5">
+  <div class="tw-flex  tw-flex-col  tw-justify-center tw-items-center  tw-w-full">
+    <div class="tw-text-black tw-font-bold tw-w-5/6 tw-mb-2">
+    
+    <span class="tw-self-start">Historial de compras</span>
+    </div>
+
+    <div class="tw-gap-1 tw-bg-cyan-600 tw-w-5/6 tw-p-1 tw-rounded-md tw-mb-5 shadow-standard-bottom-hard">
+<!--  tw-bg-sky-200 -->
 
       <div class="tw-overflow-y-auto">
-        <ButtonCrearCompra @compra-creada="cargarCompras" />
+        <ButtonCrearCompra @compra-creada="recargar" />
       </div>
 
-      <div v-for="compra in comprasAgrupadas" :key="compra.compra.id"
+      <div v-for="compra in datos" :key="compra.compraId"
         class="tw-flex tw-justify-center tw-items-center tw-overflow-y-auto">
-        <CardCompra :grupo="compra" @compra-actualizada="cargarCompras" />
+        <CardCompra :grupo="compra" @compra-actualizada="recargar" />
       </div>
 
     </div>
@@ -16,11 +22,18 @@
 </template>
 
 <script setup lang="ts">
+import { fechaHoraTijuana } from '@/utils/fechaTijuana';
 import { compraServicesDB } from '../services/compraService'
 import ButtonCrearCompra from './buttons/ButtonCrearCompra.vue';
 import CardCompra from './CardCompra.vue';
-import { ref } from 'vue';
+import { ref, toRef } from 'vue';
+import { hacerGruposVentas } from '@/composables/ventas/obtenerAgrupacion';
 
+const props = defineProps<{rango : any}>();
+const {datos, cargando, error, recargar} = hacerGruposVentas(toRef(props, 'rango'), 'compra');
+
+
+/* 
 const comprasAgrupadas = ref<any[]>([])
 
 async function cargarCompras() {
@@ -53,14 +66,7 @@ async function cargarCompras() {
       return {
         id: compra.id,
         total: compra.total,
-        fecha: formateoFecha.toLocaleDateString('es-MX',
-          {
-            day: '2-digit', month: '2-digit', year: 'numeric'
-          }),
-        hora: formateoFecha.toLocaleTimeString('es-MX',
-          {
-            hour: '2-digit', minute: '2-digit', hour12: true
-          })
+        ...fechaHoraTijuana(compra.fechaYHora)
       };
 
     });
@@ -75,5 +81,5 @@ async function cargarCompras() {
   comprasAgrupadas.value = Object.values(agruparCompras)
 }
 
-cargarCompras()
+cargarCompras() */
 </script>

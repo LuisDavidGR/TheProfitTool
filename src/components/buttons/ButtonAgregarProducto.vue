@@ -1,6 +1,6 @@
 <template>
-  <div id="open-modal-producto"
-    class="tw-bg-green-400 tw-rounded-md tw-text-base tw-p-1 tw-pl-4 tw-pr-4 tw-text-white tw-shadow-md tw-cursor-pointer hover:tw-bg-green-500">
+  <div id="open-modal-component"
+    class="tw-bg-emerald-400 tw-rounded-md tw-text-base tw-p-1 tw-pl-4 tw-pr-4 tw-text-white tw-shadow-md tw-cursor-pointer hover:tw-bg-emerald-600">
 
     <svg class="tw-w-4 tw-h-4 tw-fill-current">
       <use xlink:href="/sprite.svg#icon-add"></use>
@@ -8,11 +8,11 @@
   </div>
 
 
-  <ion-modal class="modal-producto" ref="modal" trigger="open-modal-producto">
+  <ion-modal class="modal-component" ref="modal" trigger="open-modal-component">
     <IonPage>
 
       <ion-header>
-        <ion-toolbar class="toolbar-producto">
+        <ion-toolbar class="toolbar-component">
           <ion-title>Crea un producto</ion-title>
           <ion-buttons slot="end">
             <ion-button @click="dismiss()">X</ion-button>
@@ -26,18 +26,18 @@
 
         <div class="tw-flex tw-flex-col tw-gap-1 tw-justify-center tw-w-full tw-p-4">
           <label for="nombre">Nombre</label>
-          <input v-model="nombre" class="tw-w-fyll tw-my-2 tw-bg-white tw-text-black tw-outline-1" required type="text"
-            placeholder="Hielito de coco">
+          <input v-model="nombre" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-outline-1 tw-rounded-md tw-p-3" required type="text"
+            placeholder="Añade un nombre">
           <label for="nombre">Precio</label>
-          <input v-model="precio" class="tw-w-full tw-my-2 tw-bg-white tw-text-black" required type="number"
-            placeholder="20">
-          <label for="nombre">Stock</label>
-          <input v-model="stock" class="tw-w-full tw-my-2 tw-bg-white tw-text-black" required type="number"
-            placeholder="3">
-          <label for="nombre">Descripcion del producto</label>
-          <textarea class="tw-bg-transparent  tw-my-2" placeholder="Añade una descripcion"></textarea>
-          <button @click="guardarProducto(), presentToast('top')"
-            class="tw-bg-green-500 tw-text-white tw-w-full tw-mt-3 tw-p-1 tw-rounded-md">Confirmar</button>
+          <input v-model="precio" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3" required type="number"
+            placeholder="Añade un precio al producto">
+          <label for="nombre">Stock (opcional)</label>
+          <input v-model="stock" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3" required type="number"
+            placeholder="Añade la cantidad de producto">
+          <label for="nombre">Descripcion del producto (opcional)</label>
+          <textarea class="tw-bg-transparent tw-border tw-rounded-md tw-p-3 tw-my-2" placeholder="Añade una descripcion"></textarea>
+          <button @click="guardarProducto()"
+            class="tw-bg-emerald-400 tw-text-white tw-w-full tw-my-4 tw-p-2 tw-font-bold tw-rounded-md">Confirmar</button>
         </div>
 
 
@@ -69,14 +69,19 @@ const dismiss = () => modal.value.$el.dismiss();
 const nombre = ref();
 const precio = ref();
 const stock = ref();
+let rescatarUltimoProducto = "";
 
 async function guardarProducto (){
-  // productoService.ingresarProducto(nombre.value, precio.value, stock.value)
+   if( (nombre.value == undefined || nombre.value == '') || (precio.value == undefined || precio.value < 0 || precio.value == 0) ){
+    await errorToast('top');
+    return;
+  } 
 
 
   const enviarProductoDatos = {
      nombre: nombre.value, precio: precio.value, stock: stock.value
   }
+
   await productoServiceDB.ingresarProducto(enviarProductoDatos);
 
   async function listarProductos() {
@@ -86,20 +91,40 @@ async function guardarProducto (){
     }
   }
 
+  rescatarUltimoProducto = nombre.value;
   nombre.value = "";
   precio.value = "";
   stock.value = "";
 
   listarProductos()
-
-  dismiss()
+  await presentToast('top');
+  dismiss();
 };
 
 const presentToast = async (position: 'top' | 'middle' | 'bottom') => {
   const toast = await toastController.create({
-    message: '¡Producto creado con exito!',
+    message: `¡Producto "${rescatarUltimoProducto}" creado con exito!`,
     duration: 3000,
     position: position,
+    cssClass: 'successful-toast'
+
+  })
+
+  await toast.present();
+}
+
+const errorToast = async (position: 'top' | 'middle' | 'bottom') => {
+  let textMessage = '';
+     if( (nombre.value == undefined || precio.value == undefined) ){
+      textMessage = 'nombre y precio';
+  } 
+
+  const toast = await toastController.create({
+    message: `¡Verifica que los campos ${textMessage} hayan sido llenados!`,
+    duration: 3000,
+    position: position,
+    cssClass: 'warning-toast'
+    
   })
 
   await toast.present();

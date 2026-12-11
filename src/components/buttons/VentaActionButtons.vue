@@ -1,5 +1,5 @@
 <template>
-    <div class="tw-flex tw-justify-evenly tw-items-center tw-bg-gray-400 tw-w-full">
+    <div class="tw-flex tw-justify-evenly tw-items-center tw-bg-cyan-950 tw-w-full">
 
         <div class="tw-bg-red-600 tw-pl-3 tw-pr-3 tw-my-2 tw-rounded-md tw-p-1">
             <svg class="tw-w-5 tw-h-5 tw-fill-white">

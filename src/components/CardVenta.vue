@@ -1,19 +1,21 @@
+<style></style>
+
 <template>
   <div
-    class="card tw-text-sm lg:tw-font-bold tw-bg-white tw-text-black tw-flex-col tw-flex tw-justify-center tw-items-center tw-w-full tw-m-2 tw-rounded-md tw-min-h-48 tw-max-h-48 tw-overflow-y-auto"
+    class="card tw-flex tw-flex-col tw-items-center tw-w-full tw-m-2 tw-rounded-md tw-bg-white tw-text-black tw-text-sm  lg:tw-font-bold tw-h-56 tw-min-56 tw-max-h-56 tw-overflow-hidden tw-shadow-md tw-shadow-slate-200"
   >
     <div
-      class="tw-text-black tw-flex-col tw-flex tw-justify-center tw-items-center tw-m-2 tw-rounded-md tw-overflow-y-auto tw-cursor-pointer"
-      @click="verDetalle = buscarDetalle(grupo.venta.id)"
+      class="tw-flex tw-flex-1 tw-flex-col  tw-items-center tw-justify-start tw-w-full tw-min-h-0 tw-overflow-y-auto tw-p-2 tw-text-black tw-cursor-pointer tw-text-nowrap tw-overflow-x-hidden"
+      @click="verDetalle = buscarDetalle(grupo.ventaId)"
     >
-      <span class="card-title tw-font-bold tw-pt-3">Venta #{{ grupo.venta.id }}</span>
+      <span class="card-title tw-font-bold tw-pt-3">Venta #{{ grupo.ventaId }}</span>
       <span class="tw-text-[10px]"
-        >Fecha {{ grupo.venta.fecha }} Hora {{ grupo.venta.hora }}</span
+        >Fecha {{ grupo.fecha }} Hora {{ grupo.hora }}</span
       >
 
       <span>Último producto vendido:</span>
       <span v-if="ultimoProducto">
-        {{ ultimoProducto.nombre }}
+        {{ ultimoProducto }}
         <!-- Cantidad: {{ ultimoProducto.cantidad }} -->
       </span>
       <span v-else>Sin productos</span>
@@ -30,22 +32,22 @@
  -->
     </div>
 
-    <div>
-      <span class="tw-font-bold">Total de la venta: </span>${{ grupo.venta.total }}
+    <div class="tw-shrink-0 tw-w-full tw-text-center tw-pb-3 tw-my-1">
+      <span class="tw-font-bold">Total de la venta: </span>${{ grupo.total }}
     </div>
     <VentaActionButtons
-      class="tw-mt-auto"
-      :venta="grupo.venta"
-      :productos="grupo.productos"
+      class="tw-mt-auto tw-shrink-0"
+      :venta="{ id: grupo.ventaId, total: grupo.total, notas: grupo.notas }"
+      :productos="grupo.detalles"
       @venta-actualizada="emit('venta-actualizada')"
     />
   </div>
 
   <!-- Modal -->
 
-  <ion-modal :is-open="verDetalle" @did-dismiss="verDetalle = false">
+  <ion-modal class="modal-component" :is-open="verDetalle" @did-dismiss="verDetalle = false">
     <ion-header>
-      <ion-toolbar>
+      <ion-toolbar class="toolbar-component">
         <ion-title> Detalle </ion-title>
         <ion-buttons slot="end">
           <ion-button @click="verDetalle = false">Cerrar</ion-button>
@@ -53,22 +55,22 @@
       </ion-toolbar>
     </ion-header>
 
-    <ion-content>
-      <div class="tw-p-4 tw-flex-col tw-flex tw-min-h-full">
+    <ion-content class="modal-content">
+      <div ref="htmlElement" class="tw-p-4 tw-flex-col tw-flex tw-min-h-full tw-bg-white">
         <span class="card-title tw-font-bold tw-pt-3 tw-text-center"
-          >RECIBO DE LA VENTA #{{ grupo.venta.id }}</span
+          >RECIBO DE LA VENTA #{{ grupo.ventaId }}</span
         >
         <span class="tw-text-lg tw-mb-4 tw-text-center">
-          Generado: Fecha: {{ grupo.venta.fecha }}. Hora: {{ grupo.venta.hora }}</span
+          Generado: Fecha: {{ grupo.fecha }}. Hora: {{ grupo.hora }}</span
         >
 
         <ul>
           <li
             class="tw-text-lg tw-mb-2 tw-font-semibold"
-            v-for="(item, index) in grupo.productos"
+            v-for="(item, index) in grupo.detalles"
             :key="index"
           >
-            {{ item.nombre }}:
+            {{ item.producto }}:
             <br />
             <span class="tw-text-base tw-font-normal"
               >Cantidad vendida: {{ item.cantidad }} Total: ${{ item.subtotal }}</span
@@ -76,16 +78,18 @@
           </li>
         </ul>
 
-        <span class="tw-mt-auto tw-text-xl tw-font-bold tw-text-center tw-my-4"
-          >Total de la venta: ${{ grupo.venta.total }}</span
+        <span class="tw-mt-auto tw-text-xl tw-font-bold tw-text-center tw-my-1"
+          >Total de la venta: ${{ grupo.total }}</span
         >
       </div>
+
+      <button @click="descargarImagen()">Descargar imagen</button>
     </ion-content>
   </ion-modal>
 </template>
 
 <script setup lang="ts">
-import {
+/* import {
   IonPage,
   IonContent,
   IonButton,
@@ -100,13 +104,14 @@ import { ref } from "vue";
 import { ventaServicesDB } from "@/services/ventaService.js";
 import { computed } from "vue";
 
+
 const verDetalle = ref(false);
 
 const emit = defineEmits<{ "venta-actualizada": [] }>();
 const props = defineProps<{ grupo: any }>();
 const ultimoProducto = computed(() => {
-  const productos = props.grupo?.productos ?? [];
-  return productos.length ? productos[productos.length - 1] : null;
+  const productos = props.grupo?.detalles ?? [];
+  return productos.length ? productos[productos.length - 1].producto : null;
 });
 
 async function obtenerUltimoProductoVendido(ventaId: number) {
@@ -116,6 +121,59 @@ async function obtenerUltimoProductoVendido(ventaId: number) {
   console.log(recibirUltimoProducto[0]);
 
   return recibirUltimoProducto[0];
+}
+
+
+
+function buscarDetalle(ventaId: number): boolean {
+  console.log(ventaId);
+
+  return true;
+} */
+
+
+import {
+  IonPage,
+  IonContent,
+  IonButton,
+  IonModal,
+  IonHeader,
+  IonToolbar,
+  IonTitle,
+  IonButtons,
+} from "@ionic/vue";
+import VentaActionButtons from "./buttons/VentaActionButtons.vue";
+import { ref } from "vue";
+import { toPng } from 'html-to-image';
+import { ventaServicesDB } from "@/services/ventaService.js";
+import { computed } from "vue";
+const htmlElement = ref(null);
+
+const verDetalle = ref(false);
+
+const emit = defineEmits<{ "venta-actualizada": [] }>();
+const props = defineProps<{ grupo: any }>();
+const ultimoProducto = computed(() => {
+  const productos = props.grupo?.detalles ?? [];
+  return productos.length ? productos[productos.length - 1].producto : null;
+});
+
+async function obtenerUltimoProductoVendido(ventaId: number) {
+  const recibirUltimoProducto = await ventaServicesDB.obtenerUltimoProductoVendido(
+    ventaId
+  );
+  console.log(recibirUltimoProducto[0]);
+
+  return recibirUltimoProducto[0];
+}
+
+
+async function descargarImagen() {
+  const dataUrl = await toPng(htmlElement.value, {pixelRatio: 2});
+  const link = document.createElement('a');
+  link.href = dataUrl;
+  link.download = 'captura.png';
+  link.click()
 }
 
 function buscarDetalle(ventaId: number): boolean {

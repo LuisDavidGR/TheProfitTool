@@ -1,6 +1,6 @@
 <template>
   <div id="open-modal-material"
-    class="tw-bg-blue-400 tw-rounded-md tw-text-base tw-p-1 tw-pl-4 tw-pr-4 tw-text-white tw-shadow-md tw-cursor-pointer hover:tw-bg-green-500">
+    class="tw-bg-emerald-400 tw-rounded-md tw-text-base tw-p-1 tw-pl-4 tw-pr-4 tw-text-white tw-shadow-md tw-cursor-pointer hover:tw-bg-emerald-600">
 
     <svg class="tw-w-4 tw-h-4 tw-fill-current">
       <use xlink:href="/sprite.svg#icon-add"></use>
@@ -8,12 +8,12 @@
   </div>
 
 
-  <ion-modal class="modal-producto" ref="modal" trigger="open-modal-material">
+  <ion-modal class="modal-component" ref="modal" trigger="open-modal-material">
     <!-- ion-page como raíz del modal -->
     <IonPage>
 
       <ion-header>
-        <ion-toolbar class="toolbar-producto">
+        <ion-toolbar class="toolbar-component">
           <ion-title>Registra materia</ion-title>
           <ion-buttons slot="end">
             <ion-button @click="dismiss()">X</ion-button>
@@ -26,13 +26,13 @@
 
         <div class="tw-flex tw-flex-col tw-gap-1 tw-justify-center tw-w-full tw-p-4">
         <label for="">Nombre</label>
-          <input v-model="nombre" class="tw-w-full tw-my-2 tw-bg-white tw-text-black" required type="text" placeholder="Leche">
+          <input v-model="nombre" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3 requiredField" required type="text" placeholder="Añade un nombre a la materia">
         <label for="">Costo</label>
-          <input v-model="costo" class="tw-w-full tw-my-2 tw-bg-white tw-text-black" required type="number" placeholder="20">
-        <label for="">Descripcion</label>
-          <textarea  v-model="descripcion"  class="tw-w-full tw-my-2 tw-bg-white tw-text-black"  placeholder="Añade una descripcion" ></textarea>
+          <input v-model="costo" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3 requiredField" required type="number" placeholder="Añade un costo a la materia">
+        <label for="">Descripcion (opcional)</label>
+          <textarea  v-model="descripcion"  class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-border tw-rounded-md tw-p-3  "  placeholder="Añade una descripcion" ></textarea>
 
-        <button @click="confirmar(), presentToast('top')" class="tw-bg-green-500 tw-text-white tw-p-1 tw-rounded-md ">Confirmar</button>
+        <button @click="confirmar()" class="tw-bg-emerald-400 tw-my-3 tw-text-white tw-p-2 tw-rounded-md tw-font-bold">Confirmar</button>
 
         </div>
 
@@ -70,10 +70,14 @@ const nombre = ref();
 const costo = ref();
 const descripcion = ref();
 
+let temporalName = "";
 
 async function confirmar (){
-/*   materiaService.ingresarMateria(nombre.value, costo.value, descripcion.value
-  ) */
+
+  if((nombre.value == undefined || nombre.value == '') || (costo.value == undefined || costo.value < 0 || costo.value == 0)){
+    await errorToast('top');
+    return;
+  }
 
   const enviarMaterialDatos = {
    nombre: nombre.value, costo: costo.value, descripcion: descripcion.value
@@ -88,26 +92,46 @@ async function confirmar (){
     }
   }
 
+  temporalName = nombre.value;
   nombre.value = "";
   costo.value = "";
   descripcion.value = "";
 
   await procesar()
-
+  await presentToast('top');
   dismiss()
 };
 
 const presentToast = async (position: 'top' | 'middle' | 'bottom') => {
   const toast = await toastController.create({
-    message: '¡Materia creado con exito!',
+    message: `¡Materia "${temporalName}" creado con exito!`,
     duration: 3000,
     position: position,
+    cssClass: 'successful-toast'
   })
 
   await toast.present();
 }
 
+const errorToast = async (position: 'top' | 'middle' | 'bottom') => {
+  
+  let textMessage = '';
+  if(nombre.value == undefined || costo.value == undefined) {
+    textMessage = 'nombre y costo';
+    let fields = document.querySelectorAll('requiredField');
+    fields.forEach((element:any)=> element.classList.add('tw-border-2', 'tw-border-red-500') )
 
+  }
+
+  const toast = await toastController.create({
+    message: `¡Verifica que los campos ${textMessage} no esten vacios!`,
+    duration: 3000,
+    position: position,
+    cssClass: 'warning-toast'
+  })
+
+  await toast.present();
+}
 
 
 </script>

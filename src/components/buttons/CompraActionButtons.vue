@@ -1,5 +1,5 @@
 <template>
-  <div class="tw-flex-col  tw-items-center tw-bg-transparent tw-w-full" >
+  <div class="tw-flex-col tw-justify-center tw-items-center tw-bg-transparent tw-h-full" >
     <div class="tw-bg-red-600 tw-pl-3 tw-pr-3 tw-m-2 tw-rounded-md tw-p-1">
       <svg class="tw-w-5 tw-h-5 tw-fill-white">
         <use xlink:href="/sprite.svg#icon-cancel"></use>
