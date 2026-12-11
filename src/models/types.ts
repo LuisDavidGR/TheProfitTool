@@ -54,6 +54,7 @@ export interface DetalleCompra {
 //     hora: string
 // }
 export interface UtilidadPeriodo {
+id: number
   venta: string
   compra: string
   fechaInicio: string
