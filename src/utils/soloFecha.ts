@@ -1,0 +1,1 @@
+export const soloFecha = (value:string) => value ? String(value).slice(0,10) : '';
