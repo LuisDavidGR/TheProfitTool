@@ -6,36 +6,127 @@ http://ionicframework.com/docs/theming/ */
 
 /* src/theme/variables.css — agrégalo al final del archivo */
 
-.modal-producto {
+.modal-component {
   --height: 50%;
-  --width: 90%;
-  --border-radius: 16px;
+  --width: 95%;
+  --border-radius: 12px;
   --box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
-  --backdrop-opacity: 0.5;
-  --background-color: white !important;
+  --backdrop-opacity: 0.6;
+  --background-color: #000000 !important;
 }
 
-.modal-producto::part(backdrop) {
-  background: rgb(255, 255, 255) !;
+.modal-component::part(backdrop) {
+  background: #000000 !important;
 }
 
-.modal-producto::part(content) {
-  border-radius: 16px;
+.modal-component::part(content) {
+  border-radius: 12px;
 }
 
 .modal-content {
-  --background: rgb(255, 255, 255) !important;
+  --background: #ffffff !important;
   --color: rgb(0, 0, 0) !important;
+  --background-opacity: 0.4;
+  --background: rgba(0,0,0,0.5);
 
 }
 
-.modal-producto .toolbar-producto {
-  --background: rgb(136, 207, 207) !important;
-  --color: rgb(0, 0, 0) !important;
+.modal-component .toolbar-component {
+  --background: #0092b8 !important;
+  --color: #ffffff!important;
 }
 
 .modal-fullscreen {
   --height: 100%;
   --width: 100%;
   --border-radius: 0;
+}
+
+.modal-fullscreen-content{
+  --background: #b8e6fe !important;
+}
+
+.modal-fullscreen-toolbar{
+  --background: #0092b8 !important;
+}
+ion-tab-bar {
+  --background: #0092b8;
+}
+
+ion-toolbar {
+  --background: #0092b8;
+}
+
+ion-tab-button {
+  --color: #94a3b8;
+  --color-selected: #ffffff;
+}
+
+.shadow-derek {
+  box-shadow: 0px 0px 0px 1px rgb(0 0 0 / 0.06),
+      0px 1px 1px -0.5px rgb(0 0 0 / 0.06),
+      0px 3px 3px -1.5px rgb(0 0 0 / 0.06), 
+      0px 6px 6px -3px rgb(0 0 0 / 0.06),
+      0px 12px 12px -6px rgb(0 0 0 / 0.06),
+      0px 24px 24px -12px rgb(0 0 0 / 0.06);
+}
+
+.shadow-aesthetic {
+box-shadow: 0 3px 10px rgb(0,0,0,0.3);
+}
+
+.shadow-nimble {
+box-shadow: 4.0px 8.0px 8.0px rgba(0,0,0,0.38);
+}
+
+.shadow-studydesk {
+box-shadow: 0px 4px 16px rgba(17,17,26,0.1), 0px 8px 24px rgba(17,17,26,0.1), 0px 16px 56px rgba(17,17,26,0.1);
+}
+
+.shadow-standard {
+box-shadow: 0px 2px 3px -1px rgba(0,0,0,0.1), 0px 1px 0px 0px rgba(25,28,33,0.02), 0px 0px 0px 1px rgba(25,28,33,0.08);
+}
+
+.shadow-standard-bottom {
+box-shadow: 0px 1px 5px 0px  rgba(0, 0, 0, 0.7);
+}
+
+.shadow-standard-bottom-hard {
+box-shadow: 0px 2px 5px 1px  rgba(0, 0, 0, 0.8);
+/* X, Y, BLUR, SPREAD */
+}
+
+ion-toast {
+  --border-radius: 12px;
+  --border-color: #ffffff;
+  --color: #ffffff;
+
+  --border-style: solid;
+  --border-width: 1px;
+  --text-align: center;
+  /* --button-color: #38bdf8; */
+  /* --max-width: 420px;
+  --min-height: 52px; */
+}
+
+ion-toast::part(message) {
+  text-align: center;
+  font-size: 16px;
+}
+
+ion-toast.warning-toast {
+  --background: #ffb900;
+  --color: #000000;
+
+  /* --button-color: #38bdf8; */
+  /* --max-width: 420px;
+  --min-height: 52px; */
+}
+
+ion-toast.successful-toast {
+  --background: #00d492;
+}
+
+ion-toast.error-toast {
+  --background: #c10007;
 }
