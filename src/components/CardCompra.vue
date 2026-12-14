@@ -35,30 +35,34 @@
       <ion-toolbar  class="toolbar-component">
         <ion-title> Detalle </ion-title>
         <ion-buttons slot="end">
-          <ion-button @click="verDetalle = false">Cerrar</ion-button>
+          <ion-button @click="verDetalle = false"><svg class="tw-w-5 tw-h-5 tw-fill-white">
+        <use xlink:href="/sprite.svg#icon-close"></use>
+      </svg></ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
 
     <ion-content class="modal-content">
-      <div class="tw-p-4 tw-flex-col tw-flex tw-min-h-full">
-        <span class="card-title tw-font-bold tw-pt-3 tw-text-center">RECIBO DE LA COMPRA #{{ grupo.compraId }}</span>
-        <span class="tw-text-base tw-mb-4 tw-text-center">
+      <div ref="htmlElement" class="tw-p-4 tw-flex-col tw-flex tw-min-h-full tw-bg-white">
+        <span class="card-title tw-pt-3 tw-text-center">RECIBO DE LA COMPRA #{{ grupo.compraId }}</span>
+        <span class="card-date tw-text-2xl tw-mb-4 tw-text-center">
           Generado: Fecha: {{ grupo.fecha }}. Hora: {{ grupo.hora }}</span>
 
         <ul>
-          <li class="tw-text-lg tw-mb-2 tw-font-semibold" v-for="(item, index) in grupo.detalles" :key="index">
+          <li class="card-element-name tw-text-2xl tw-mb-2 tw-font-medium" v-for="(item, index) in grupo.detalles" :key="index">
             {{ item.material }}:
             <br />
-            <span class="tw-text-base tw-font-normal">Cantidad vendida: {{ item.cantidad }} Total: ${{ item.subtotal
+            <span class="card-quantities  tw-text-lg tw-font-extralight">Cantidad vendida: {{ item.cantidad }} Total: ${{ item.subtotal
               }}</span>
           </li>
         </ul>
 
-        <span class="tw-mt-auto tw-text-xl tw-font-bold tw-text-center tw-my-4">Total de la compra: ${{
+        <span class="card-total tw-mt-auto tw-text-3xl tw-font-normal tw-text-center tw-my-1">Total de la compra: ${{
           grupo.total
         }}</span>
       </div>
+      <DescargarImagenButton :file-name="'compra-'+grupo.compraId+'-'+ hoyTijuana()" :html-element-props="htmlElement"/>
+      
     </ion-content>
   </ion-modal>
 </template>
@@ -76,10 +80,15 @@ import {
 } from "@ionic/vue";
 import CompraActionButtons from './buttons/CompraActionButtons.vue';
 import { computed, ref } from 'vue';
+import DescargarImagenButton from "./buttons/DescargarImagenButton.vue";
+import { hoyTijuana } from "@/utils/fechaTijuana.js";
+
+const htmlElement = ref();
 
 const emit = defineEmits<{ 'compra-actualizada': [] }>()
 const verDetalle = ref(false);
 const props = defineProps<{ grupo: any }>()
+
 
 const ultimoMaterial = computed(() => {
   const materiales = props.grupo?.detalles ?? [];
