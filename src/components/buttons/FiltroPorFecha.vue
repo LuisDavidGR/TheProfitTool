@@ -72,9 +72,10 @@ import {
   IonDatetime,
   IonDatetimeButton,
   IonPopover,
-  type FormatOptions
+  
 } from "@ionic/vue";
 import { ref, useId } from "vue";
+import type { FormatOptions } from '@ionic/core';
 const fechaInicio = ref();
 
 const pickerId = useId();
@@ -86,7 +87,7 @@ const hasta = ref<string>();
  */
 
 
-const formatoDeFecha  : FormatOptions = {
+const formatoDeFecha : FormatOptions = {
   date: {
     day: 'numeric',
     month: 'long',
