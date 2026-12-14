@@ -22,7 +22,11 @@
   <ion-header>
     <ion-toolbar class="modal-fullscreen-toolbar">
       <ion-buttons slot="start">
-        <ion-button color="medium" @click="cancel">x</ion-button>
+        <ion-button color="medium" @click="cancel">
+        <svg class="tw-w-5 tw-h-5 tw-fill-white">
+        <use xlink:href="/sprite.svg#icon-arrow-back"></use>
+      </svg>
+        </ion-button>
       </ion-buttons>
       <ion-title>Registrar compra</ion-title>
     </ion-toolbar>
@@ -42,9 +46,9 @@
         v-for="materia in materialesDisponibles"
         :key="materia.id"
         :value="materia.id"
-        :selected="materialesSeleccionados.some((material) => material.id === materia.id)"
-      >
-        {{ materia.nombre }}
+        :selected="materialesSeleccionados.some((material) => material.id === materia.id)" 
+      ><!--  Devolvera true si alguno de los materiales seleccionados e igual a uno de los materiales disponibles-->
+        {{ materia.nombre }}  
       </option>
     </select>
 
@@ -65,11 +69,12 @@
       </div>
       <div v-if="materialesSeleccionados.length > 0">
         <div v-for="opcion in materialesSeleccionados" :key="opcion.id">
-          <label>Cantidad comprada de {{ opcion.nombre }} - ${{ opcion.costo }}: </label>
+          <label>Cantidad comprada de {{ opcion.nombre }} - ${{ opcion.costo_unitario }}: </label>
           <input
-            class="tw-bg-white tw-w-full tw-p-3"
+            class="tw-bg-white tw-w-full tw-p-3 tw-border"
             type="number"
             v-model="opcion.cantidad"
+            @change="desmarcarSelectOption(opcion)"
           />
         </div>
         <label>Descripción: </label>
@@ -99,13 +104,16 @@
       <ion-toolbar class="toolbar-component">
         <ion-title> Editar productos </ion-title>
         <ion-buttons slot="end">
-          <ion-button @click="editarMateriales = false">Cerrar</ion-button>
+          <ion-button @click="editarMateriales = false"><svg class="tw-w-5 tw-h-5 tw-fill-white">
+        <use xlink:href="/sprite.svg#icon-close"></use>
+      </svg></ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
 
     <ion-content class="modal-content">
       <div
+      ref="htmlElement"
         class="tw-flex tw-flex-col tw-gap-1 tw-justify-center tw-w-full tw-p-4"
         v-for="materia in materialesDisponibles"
         :key="materia.id"
@@ -169,6 +177,8 @@ const emit = defineEmits<{ "compra-actualizada": [] }>();
 
 const cancel = () => modalController.dismiss(null, "cancel");
 
+const htmlElement = ref();
+
 const materialesDisponibles = ref<any[]>([]);
 const notas = ref();
 let buttonText = "";
@@ -180,7 +190,10 @@ const props = defineProps<{
 
 const editarMateriales = ref(false);
 
-const materialesSeleccionados = ref<any[]>([]);
+/* {
+  id: number, nombre: string, costo:number, costo: number, cantidad: number, costo_unitario: number
+}[] */
+const materialesSeleccionados  = ref<any[]>([]);
 
 async function cargarMateriales() {
   materialesDisponibles.value = await materiaServiceDB.obtenerTodos();
@@ -228,6 +241,8 @@ async function inicializarCompra() {
       nombre: compra.nombreMaterial,
       costo: compra.costoMaterial,
       cantidad: compra.cantidadMaterial,
+      costo_unitario: compra.costo_unitario ?? compra.subtotalMaterial / compra.cantidadMaterial,
+      // disabled: true,
     };
   });
 
@@ -240,11 +255,28 @@ onMounted(() => {
   void inicializarCompra();
 });
 
-const manejarSeleccion = (event: Event) => {
+const manejarSeleccion = (event: Event) => { // selecciona los materiales disponibles a los seleccionados
   const select = event.target as HTMLSelectElement;
-  const seleccionados = Array.from(select.selectedOptions).map((opt) =>
+
+  const bloqueados = materialesSeleccionados.value.filter((value:any)=> Number(value.cantidad) > 0).map((element:any)=> Number(element.id)); //Obtener las cantidades mayor a 0 y solo su id
+
+
+
+  let seleccionados = Array.from(select.selectedOptions).map((opt) =>
     Number(opt.value)
-  );
+  ); // Obtener las opciones seleccionadas
+
+  const removidos = bloqueados.filter((element:any)=>!seleccionados.includes(element)); // Sacar los que no seran bloqueados 
+  console.log("AAA",removidos);
+  
+  // DOM encargado de reconstruir
+  if(removidos.length > 0){
+    for(const option of Array.from(select.options)){
+      if(removidos.includes(Number(option.value))) option.selected = true;
+    }
+    seleccionados = Array.from(select.selectedOptions).map((option:any)=> Number(option.value));
+  }
+  
 
   const cantidadesExistentes: Record<number, number> = {};
   for (const item of materialesSeleccionados.value) {
@@ -260,6 +292,8 @@ const manejarSeleccion = (event: Event) => {
         nombre: materia.nombre,
         costo: materia.costo,
         cantidad: cantidadesExistentes[materia.id] ?? 0,
+        costo_unitario: materia.costo,
+        // disabled: true
       });
     }
   }
@@ -287,10 +321,12 @@ async function guardarCompra() {
           opcion.id
         );
         if (detalleExistente.length > 0) {
+            let costo = detalleExistente[0].costo_unitario ?? opcion.costo_unitario ?? detalleExistente[0].subtotal / opcion.cantidad;
+
           await compraServicesDB.actualizarDetalleCompra(
             detalleExistente[0].id,
             opcion.cantidad,
-            opcion.costo * opcion.cantidad
+            costo * opcion.cantidad
           );
 
           // la compra actual
@@ -299,7 +335,8 @@ async function guardarCompra() {
             compra: compraActual.id,
             materia: opcion.id,
             cantidad: opcion.cantidad,
-            subtotal: opcion.costo * opcion.cantidad,
+            subtotal: opcion.costo_unitario * opcion.cantidad,
+            costo_unitario: opcion.costo_unitario
           });
         }
       }
@@ -333,7 +370,7 @@ async function guardarCompra() {
 
     for (const element of materialesSeleccionados.value) {
       // con los que quedaron
-      totalSeleccionados += element.costo * element.cantidad;
+      totalSeleccionados += element.costo_unitario * element.cantidad;
     }
 
     // compraActual.total = totalSeleccionados;
@@ -345,7 +382,7 @@ async function guardarCompra() {
     // let nuevoId = compras.length > 0 ? (compras[compras.length - 1].id + 1) : 1;
     let totalSeleccionados = 0;
     for (const element of materialesSeleccionados.value) {
-      totalSeleccionados += element.costo * element.cantidad;
+      totalSeleccionados += element.costo_unitario * element.cantidad;
     }
 
     const enviarDatosCompra = {
@@ -357,13 +394,14 @@ async function guardarCompra() {
     const compraID = await compraServicesDB.insertarCompra(enviarDatosCompra);
 
     for (const opcion of materialesSeleccionados.value) {
-      const subtotalCal: number = opcion.costo * opcion.cantidad;
+      const subtotalCal: number = opcion.costo_unitario * opcion.cantidad;
 
       await compraServicesDB.insertarDetalleDeCompra({
         compra: compraID,
         materia: opcion.id,
         cantidad: opcion.cantidad,
         subtotal: subtotalCal,
+        costo_unitario: opcion.costo_unitario
       });
     }
   }
@@ -372,14 +410,24 @@ async function guardarCompra() {
   modalController.dismiss(null, "confirm");
 }
 
+
 function totalReactivo(){
   let total = 0;
       for (const element of materialesSeleccionados.value) {
-      total += element.costo * element.cantidad;
+      total += element.costo_unitario * element.cantidad;
     }
     if(total < 0) total = 0;
 
   return total;
+}
+
+function desmarcarSelectOption(opcion:any){
+  console.log("DES",opcion);
+  
+      if (Number(opcion.cantidad) <= 0) {
+    materialesSeleccionados.value = materialesSeleccionados.value.filter((value: any) => value.id !== opcion.id);  // Tan reescribiendo el arreglo de los seleccionados si se detecta que la cantidad es igual o menor que 0 filtra los que no sean el producto actual quitandolos
+  }
+  return;
 }
 
 const presentToast = async (position: "top" | "middle" | "bottom") => {

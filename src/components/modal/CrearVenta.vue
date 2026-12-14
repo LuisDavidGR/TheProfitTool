@@ -4,7 +4,9 @@
   <ion-header>
     <ion-toolbar class="modal-fullscreen-toolbar">
       <ion-buttons slot="start">
-        <ion-button color="medium" @click="cancel">X</ion-button>
+        <ion-button color="medium" @click="cancel">      <svg class="tw-w-5 tw-h-5 tw-fill-white">
+        <use xlink:href="/sprite.svg#icon-arrow-back"></use>
+      </svg></ion-button>
       </ion-buttons>
       <ion-title>{{ textoBotonTitle }}</ion-title>
     </ion-toolbar>
@@ -35,8 +37,8 @@
       <div v-if="productosSeleccionados.length > 0">
         <div v-for="opcion in productosSeleccionados" :key="opcion.producto.id">
           <label>Cantidad vendido de {{ opcion.producto.nombre }} - ${{
-            opcion.producto.precio }}: </label>
-          <input class="tw-bg-white tw-w-full tw-p-3" type="number" v-model="opcion.cantidad"
+            opcion.precioUnitario }}: </label> <!-- Muestra cuanto costo ese dia -->
+          <input class="tw-bg-white tw-w-full tw-p-3 tw-border" type="number" v-model="opcion.cantidad"
             @change="desmarcarCheckBox(opcion)" >
 
         </div>
@@ -59,7 +61,9 @@
         <ion-title> Editar productos
         </ion-title>
         <ion-buttons slot="end">
-          <ion-button @click="editarProductos = false">Cerrar</ion-button>
+          <ion-button @click="editarProductos = false"><svg class="tw-w-5 tw-h-5 tw-fill-white">
+        <use xlink:href="/sprite.svg#icon-close"></use>
+      </svg></ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
@@ -175,9 +179,9 @@ async function actualizarDatosProductos(idProducto: number) {
 async function inicializarVenta() { // Función que carga los productos de una venta en edicion y si no es asi solo carga los productos
   await cargarProductos();
 
-  if (!props.ventaExistente) return;
+  if (!props.ventaExistente) return; // Si no es una venta registrada no se metere nada al array de seleccionados, solo aplica para las ventas de edicion
 
-  ventaActual = props.ventaExistente
+  ventaActual = props.ventaExistente;
 
   const detalles = await ventaServicesDB.obtenerTodosLosDetallesVenta();
 
@@ -185,7 +189,7 @@ async function inicializarVenta() { // Función que carga los productos de una v
     if (ventaActual.id !== detalle.venta) continue;
     const producto = productosDisponibles.value.find(productoF => productoF.id === detalle.producto);
     if (producto) {
-      productosSeleccionados.value.push({ producto, cantidad: detalle.cantidad });
+      productosSeleccionados.value.push({ producto, cantidad: detalle.cantidad, precioUnitario: detalle.precio_unitario ?? detalle.subtotal / detalle.cantidad }); // aqui rescata el precio unitario que tiene que ser guardado
     }
   }
 
@@ -197,13 +201,13 @@ onMounted(() => {
 })
 
 
-const alternarProducto = (event: CustomEvent, producto: Producto) => {
+const alternarProducto = (event: CustomEvent, producto: any) => {
   if (event.detail.checked) {
-    productosSeleccionados.value.push({ producto, cantidad: 0 })
+    productosSeleccionados.value.push({ producto, cantidad: 0, precioUnitario: producto.precio }) //ponerlos en la lista con valores default, precioUnitario tomara el valor default de producto.precio
   } else {
     productosSeleccionados.value = productosSeleccionados.value.filter(
       (item: any) => item.producto.id !== producto.id
-    )
+    ) // remover y quedarse solo con los seleccionados
   }
 };
 
@@ -219,7 +223,7 @@ const productoEstaSeleccionado = (producto: any) => {
 const desmarcarCheckBox = (opcion: any) => {
   
   if (Number(opcion.cantidad) <= 0) {
-    productosSeleccionados.value = productosSeleccionados.value.filter((value: any) => value.producto.id !== opcion.producto.id);
+    productosSeleccionados.value = productosSeleccionados.value.filter((value: any) => value.producto.id !== opcion.producto.id); // Tan reescribiendo el arreglo de los seleccionados si se detecta que la cantidad es igual o menor que 0 filtra los que no sean el producto actual quitandolos
   }
   return;
 }
@@ -244,7 +248,7 @@ async function guardarVenta() {
   
   return;
  }
-  if (props.ventaExistente) {
+  if (props.ventaExistente) { // 
     ventaActual = props.ventaExistente
     for (const opcion of productosSeleccionados.value.filter((value: any) => value.cantidad > 0)) {
 
@@ -255,15 +259,17 @@ async function guardarVenta() {
 
         if (detalleExistente.length > 0) {
           const detalle = detalleExistente[0];
-          await ventaServicesDB.actualizarDetalleVenta(detalle.id, opcion.cantidad, opcion.producto.precio * opcion.cantidad)
-          /*         detalleExistente.cantidad = opcion.cantidad
-            detalleExistente.subtotal = opcion.producto.precio * opcion.cantidad */
-        } else {
+          const precio = detalleExistente[0].precio_unitario ?? opcion.precioUnitario ?? detalle.subtotal / detalle.cantidad; // Rescatar el precio del detalle existente si viene de edicion
+
+          await ventaServicesDB.actualizarDetalleVenta(detalle.id, opcion.cantidad, precio * opcion.cantidad)
+
+        } else { // Esto tal vez eliminar
           await ventaServicesDB.insertarDetalleVenta({
             venta: ventaActual.id,
             producto: opcion.producto.id,
             cantidad: opcion.cantidad,
-            subtotal: opcion.producto.precio * opcion.cantidad
+            subtotal: opcion.precioUnitario * opcion.cantidad,
+            precio_unitario: opcion.precioUnitario 
           })
         }
       }
@@ -291,19 +297,20 @@ async function guardarVenta() {
 
     for (const opcion of productosSeleccionados.value) {
 
-      totalNuevaVenta += opcion.producto.precio * opcion.cantidad
+      totalNuevaVenta += opcion.precioUnitario * opcion.cantidad
     }
 
     await ventaServicesDB.actualizarTotalVenta(ventaActual.id, totalNuevaVenta);
 
   } else {
+    // CREAR MODAL SI NO EXISTE
     buttonText = "Confirmar la venta";
 
     // const nuevoId = ventas.length > 0 ? (ventas[ventas.length - 1].id + 1) : 1;
     let totalNuevaVenta = 0;
 
     for (const opcion of productosSeleccionados.value) {
-      totalNuevaVenta += opcion.producto.precio * opcion.cantidad
+      totalNuevaVenta += opcion.precioUnitario * opcion.cantidad
     }
 
     let venta = await ventaServicesDB.insertarVenta({ total: totalNuevaVenta, notas: notas.value, fechaYHora: ahoraTijuana() })
@@ -314,7 +321,9 @@ async function guardarVenta() {
         venta: venta,
         producto: opcion.producto.id,
         cantidad: opcion.cantidad,
-        subtotal: opcion.producto.precio * opcion.cantidad
+        subtotal: opcion.precioUnitario * opcion.cantidad,
+        precio_unitario: opcion.precioUnitario
+        
       })
     }
   }
@@ -326,7 +335,7 @@ async function guardarVenta() {
 function totalReactivo() {
     let total = 0;
     for (const opcion of productosSeleccionados.value) {
-      total += opcion.producto.precio * opcion.cantidad;
+      total += opcion.precioUnitario * opcion.cantidad;
     } 
 
     if(total < 0) total = 0;
