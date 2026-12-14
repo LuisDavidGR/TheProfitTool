@@ -11,6 +11,7 @@ let dataBase: SQLiteDBConnection;
  */
 import { Capacitor } from '@capacitor/core';
 import { ahoraTijuana } from '../utils/fechaTijuana';
+import { ejecutarMigraciones } from "./migraciones";
 
 export async function initDB() {
   if (Capacitor.getPlatform() === 'web') {
@@ -21,14 +22,19 @@ export async function initDB() {
   dataBase = await sqlite.createConnection('sistema-ventas', false, 'no-encryption',1,false);
   await dataBase.open();
   await createTables();
-  await migrarFechasALocalTijuana();
+  const migraciones = await ejecutarMigraciones(dataBase)
+  // await migrarFechasALocalTijuana();
+
+  if (migraciones && Capacitor.getPlatform() ===  'web'){
+    await sqlite.saveToStore('sistema-ventas')
+  }
 }
 
-function tieneZonaHoraria(valor: string): boolean {
+/* function tieneZonaHoraria(valor: string): boolean {
   return /[zZ]$|[+-]\d{2}:\d{2}$/.test(valor);
-}
+} */
 
-async function migrarFechasALocalTijuana(): Promise<void> {
+/* async function migrarFechasALocalTijuana(): Promise<void> {
   const tablas = ['venta', 'compra'];
   let actualizados = 0;
 
@@ -54,7 +60,7 @@ async function migrarFechasALocalTijuana(): Promise<void> {
   if (actualizados > 0 && Capacitor.getPlatform() === 'web') {
     await sqlite.saveToStore('sistema-ventas');
   }
-}
+} */
 
 async function createTables() : Promise<void> {
     await dataBase.execute(`
