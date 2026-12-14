@@ -15,7 +15,9 @@
         <ion-toolbar class="toolbar-component">
           <ion-title>Crea un producto</ion-title>
           <ion-buttons slot="end">
-            <ion-button @click="dismiss()">X</ion-button>
+            <ion-button @click="dismiss()"><svg class="tw-w-5 tw-h-5 tw-fill-white">
+        <use xlink:href="/sprite.svg#icon-close"></use>
+      </svg></ion-button>
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
@@ -26,13 +28,13 @@
 
         <div class="tw-flex tw-flex-col tw-gap-1 tw-justify-center tw-w-full tw-p-4">
           <label for="nombre">Nombre</label>
-          <input v-model="nombre" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-outline-1 tw-rounded-md tw-p-3" required type="text"
+          <input v-model="nombre" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-outline-1 tw-rounded-md tw-p-3 tw-border" required type="text"
             placeholder="Añade un nombre">
           <label for="nombre">Precio</label>
-          <input v-model="precio" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3" required type="number"
+          <input v-model="precio" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3 tw-border" required type="number"
             placeholder="Añade un precio al producto">
           <label for="nombre">Stock (opcional)</label>
-          <input v-model="stock" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3" required type="number"
+          <input v-model="stock" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3 tw-border" required type="number"
             placeholder="Añade la cantidad de producto">
           <label for="nombre">Descripcion del producto (opcional)</label>
           <textarea class="tw-bg-transparent tw-border tw-rounded-md tw-p-3 tw-my-2" placeholder="Añade una descripcion"></textarea>

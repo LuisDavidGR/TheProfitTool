@@ -47,7 +47,7 @@
           <div class="tw-p-4 tw-flex tw-flex-col tw-gap-1 tw-justify-center tw-w-full">
             <label>Fecha inicio</label>
             <ion-datetime-button
-              class="fecha-picker tw-bg-white tw-text-black tw-rounded-md tw-p-3 tw-my-2 tw-w-full"
+              class="fecha-picker tw-bg-white tw-text-black tw-rounded-md tw-p-2 tw-my-2 tw-border"
               datetime="fecha-inicio-utilidad-picker"
             ></ion-datetime-button>
 
@@ -65,7 +65,7 @@
 
             <label>Fecha fin</label>
             <ion-datetime-button
-              class="fecha-picker tw-bg-white tw-text-black tw-rounded-md tw-p-3 tw-my-2"
+              class="fecha-picker tw-bg-white tw-text-black tw-rounded-md tw-p-2 tw-my-2 tw-border"
               datetime="fecha-fin-picker"
             ></ion-datetime-button>
 
@@ -83,7 +83,7 @@
 
             <label for="total-ventas">Total de ventas</label>
             <input
-              class="tw-bg-transparent tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3"
+              class="tw-bg-transparent tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3 tw-border"
               type="text"
               name="total-ventas"
               id="total-ventas"
@@ -94,7 +94,7 @@
 
             <label for="total-compras">Total de compras</label>
             <input
-              class="tw-bg-transparent tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3"
+              class="tw-bg-transparent tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3 tw-border"
               type="text"
               name="total-compras"
               id="total-compras"
@@ -105,7 +105,7 @@
 
             <label for="utilidad">Utilidad</label>
             <input
-              class="tw-bg-transparent tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3"
+              class="tw-bg-transparent tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3 tw-border"
               type="text"
               name="utilidad"
               id="utilidad"
@@ -116,7 +116,7 @@
 
             <label for="margen">Margen</label>
             <input
-              class="tw-bg-transparent tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3"
+              class="tw-bg-transparent tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3 tw-border"
               type="text"
               name="margen"
               id="margen"
@@ -126,7 +126,7 @@
             />
             <button
               @click="calcularUtilidades()"
-              class="tw-bg-emerald-400 tw-my-2 tw-text-white tw-p-3 tw-font-bold tw-rounded-md"
+              class="tw-bg-emerald-400 tw-my-2 tw-text-white tw-p-3 tw-font-bold tw-rounded-md tw-border"
             >
               Calcular
             </button>
@@ -134,7 +134,7 @@
             <button
               id="confirmarBoton"
               @click="crearUtilidad()"
-              class="tw-bg-emerald-400 tw-mb-2 tw-text-white tw-p-3 tw-font-bold tw-rounded-md"
+              class="tw-bg-emerald-400 tw-mb-2 tw-text-white tw-p-3 tw-font-bold tw-rounded-md tw-border"
             >
               Confirmar
             </button>
@@ -259,7 +259,7 @@ async function crearUtilidad(): Promise<void> {
         return compra.id;
       });
 
-      const enviarDatosUtilidad: UtilidadPeriodo = {
+      const enviarDatosUtilidad: Omit<UtilidadPeriodo, 'id'> = {
         venta: JSON.stringify(obtenerIdVentas),
         compra: JSON.stringify(obtenerIdCompras),
         fechaInicio: soloFecha(fechaInicioUtilidad.value),

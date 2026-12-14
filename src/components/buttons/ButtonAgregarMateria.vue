@@ -16,7 +16,9 @@
         <ion-toolbar class="toolbar-component">
           <ion-title>Registra materia</ion-title>
           <ion-buttons slot="end">
-            <ion-button @click="dismiss()">X</ion-button>
+            <ion-button @click="dismiss()"><svg class="tw-w-5 tw-h-5 tw-fill-white">
+        <use xlink:href="/sprite.svg#icon-close"></use>
+      </svg></ion-button>
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
@@ -26,9 +28,9 @@
 
         <div class="tw-flex tw-flex-col tw-gap-1 tw-justify-center tw-w-full tw-p-4">
         <label for="">Nombre</label>
-          <input v-model="nombre" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3 requiredField" required type="text" placeholder="Añade un nombre a la materia">
+          <input v-model="nombre" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3 tw-border requiredField" required type="text" placeholder="Añade un nombre a la materia">
         <label for="">Costo</label>
-          <input v-model="costo" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3 requiredField" required type="number" placeholder="Añade un costo a la materia">
+          <input v-model="costo" class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-rounded-md tw-p-3 tw-border requiredField" required type="number" placeholder="Añade un costo a la materia">
         <label for="">Descripcion (opcional)</label>
           <textarea  v-model="descripcion"  class="tw-w-full tw-my-2 tw-bg-white tw-text-black tw-border tw-rounded-md tw-p-3  "  placeholder="Añade una descripcion" ></textarea>
 
