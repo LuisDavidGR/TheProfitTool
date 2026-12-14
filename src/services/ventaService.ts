@@ -76,7 +76,7 @@ export const ventaServicesDB = {
 
   async insertarDetalleVenta(objDetalleVenta: Omit<DetalleVenta, "id">): Promise<number>{
     const response = await getDataBase().run(
-      "INSERT INTO detalle_venta (venta, producto, cantidad, subtotal) VALUES (?, ?, ?, ?) ", [objDetalleVenta.venta, objDetalleVenta.producto, objDetalleVenta.cantidad, objDetalleVenta.subtotal]
+      "INSERT INTO detalle_venta (venta, producto, cantidad, subtotal, precio_unitario) VALUES (?, ?, ?, ?, ?) ", [objDetalleVenta.venta, objDetalleVenta.producto, objDetalleVenta.cantidad, objDetalleVenta.subtotal, objDetalleVenta.precio_unitario]
     )
     return response.changes?.lastId ?? -1;
   },
@@ -99,7 +99,7 @@ export const ventaServicesDB = {
 
 
           async obtenerVentaSeleccionada(venta:any): Promise<Venta[]> {
-      const response = await getDataBase().query("SELECT id, total, notas, fechaYHora FROM detalle_venta as dv inner join venta as v on dv.venta = v.id WHERE venta = ?", venta);
+      const response = await getDataBase().query("SELECT id, total, notas, fechaYHora FROM detalle_venta as dv inner join venta as v on dv.venta = v.id WHERE venta = ?", [venta]);
       return (response.values ?? []) as Venta[];
     },
 
@@ -127,7 +127,7 @@ export const ventaServicesDB = {
     async buscarLosDetallesDeLaVentaActual(ventaActual: any): Promise<any> {
     const response = await getDataBase().query(
       "SELECT dv.id as idDetalle, p.id as idProducto FROM detalle_venta as dv INNER JOIN producto as p ON dv.producto = p.id WHERE dv.venta = ?",
-      ventaActual,
+      [ventaActual]
     );
 
     return (response.values ?? []) as any[];

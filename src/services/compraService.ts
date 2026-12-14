@@ -22,7 +22,7 @@ export const compraServicesDB = {
 
   async obtenerLosMaterialesEnDetalle(compra: number): Promise<DetalleCompra[]> {
     const response = await getDataBase().query(
-      "SELECT m.id as idMaterial, m.nombre as nombreMaterial, m.costo as costoMaterial, dc.subtotal as subtotalMaterial, dc.cantidad as cantidadMaterial FROM detalle_compra as dc INNER JOIN materia as m on dc.materia = m.id WHERE dc.compra = ? ",
+      "SELECT m.id as idMaterial, m.nombre as nombreMaterial, m.costo as costoMaterial, dc.subtotal as subtotalMaterial, dc.cantidad as cantidadMaterial, dc.costo_unitario as costo_unitario FROM detalle_compra as dc INNER JOIN materia as m on dc.materia = m.id WHERE dc.compra = ? ",
       [compra],
     );
     return (response.values ?? []) as DetalleCompra[];
@@ -32,12 +32,13 @@ export const compraServicesDB = {
     objDetalleCompra: Omit<DetalleCompra, "id">,
   ): Promise<number> {
     const response = await getDataBase().run(
-      "INSERT INTO detalle_compra (compra, materia, cantidad, subtotal) VALUES (?,?,?,?)",
+      "INSERT INTO detalle_compra (compra, materia, cantidad, subtotal, costo_unitario) VALUES (?,?,?,?,?)",
       [
         objDetalleCompra.compra,
         objDetalleCompra.materia,
         objDetalleCompra.cantidad,
         objDetalleCompra.subtotal,
+        objDetalleCompra.costo_unitario,
       ],
     );
     return response.changes?.lastId ?? -1;
@@ -93,7 +94,7 @@ export const compraServicesDB = {
   async buscarDetallesDeCompra(compra: any): Promise<void> {
     await getDataBase().query(
       "SELECT id FROM detalle_compra WHERE compra IN (?)",
-      compra,
+      [compra]
     );
   },
 
@@ -110,7 +111,7 @@ export const compraServicesDB = {
   async buscarLosDetallesDeLaCompra(compraActual: any): Promise<void> {
     await getDataBase().query(
       "SELECT id FROM detalle_compra WHERE  compra = ?",
-      compraActual,
+      [compraActual]
     );
   },
 
@@ -119,7 +120,7 @@ export const compraServicesDB = {
   async buscarLosDetallesDeLaCompraMateriales(compraActual: any): Promise<any> {
     const response = await getDataBase().query(
       "SELECT dc.id as idDetalle, m.id as idMaterial FROM detalle_compra as dc INNER JOIN materia as m ON dc.materia = m.id WHERE dc.compra = ?",
-      compraActual,
+      [compraActual]
     );
 
     return (response.values ?? []) as any[];
