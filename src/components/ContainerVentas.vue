@@ -10,11 +10,27 @@
         <ButtonCrearVenta @venta-creada="recargar" />
       </div>
 
+              <div
+      v-if="datos.length == 0"
+    class="tw-bg-transparent tw-text-white tw-flex-col tw-flex tw-justify-center tw-items-center tw-m-2 tw-rounded-md tw-cursor-pointer tw-h-56 tw-min-56 tw-max-h-56   tw-text-center tw-font-semibold"
+  >
+<!--     <svg class="tw-w-1/2 tw-h-16 tw-fill-current">
+      <use xlink:href="/sprite.svg#icon-add"></use>
+    </svg> -->
+    
+    <span class="tw-w-full tw-h-16">
+    Sin historial de ventas
+    </span>
+  </div>
+
       
 <!-- Filtro por fecha y rango de fecha -->
       <div v-for="venta in datos" :key="venta.ventaId" class="tw-flex tw-justify-center">
         <CardVenta :grupo="venta" @venta-actualizada="recargar" />
       </div>
+
+
+
     </div>
   </div>
 </template>

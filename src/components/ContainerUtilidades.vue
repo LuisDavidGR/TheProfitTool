@@ -25,6 +25,12 @@
             <UtilidadActionButtons></UtilidadActionButtons>
             </div> -->
       </div>
+      
+      <div v-if="datos.length == 0" class="tw-w-full tw-text-center tw-my-4">
+        <span class="tw-font-semibold tw-text-white ">Sin historial de utilidades</span>
+      </div>
+
+
     </div>
   </div>
 
@@ -37,14 +43,16 @@
       <ion-toolbar class="toolbar-component">
         <ion-title> Detalle </ion-title>
         <ion-buttons slot="end">
-          <ion-button @click="verDetalle = false">Cerrar</ion-button>
+          <ion-button @click="verDetalle = false"><svg class="tw-w-5 tw-h-5 tw-fill-white">
+        <use xlink:href="/sprite.svg#icon-close"></use>
+      </svg></ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
 
     <ion-content class="modal-content" v-if="utilidadSeleccionado">
       <div class="tw-p-4 tw-flex-col tw-flex tw-min-h-full">
-        <span class="card-title tw-font-bold tw-pt-3 tw-text-center"
+        <span class="card-title tw-pt-3 tw-text-center"
           >Utilidad #{{ utilidadSeleccionado.id }}</span
         >
         <span class="tw-text-base tw-mb-1 tw-text-center">
@@ -57,14 +65,20 @@
 
         <span class="tw-font-bold">Números de referencia de las ventas:</span>
         <ul>
-          <li class="tw-text-lg tw-mb-2 tw-font-semibold" v-for="venta in idsVentas">
+          <div v-if="idsVentas.length == 0">
+            Sin ventas anidadas
+          </div>
+          <li class="tw-text- tw-font-semibold" v-for="venta in idsVentas">
             <span class="tw-text-base tw-font-normal"> # {{ venta }} </span>
           </li>
         </ul>
 
         <span class="tw-font-bold tw-mt-2">Números de referencia de las compras: </span>
         <ul>
-          <li class="tw-text-lg tw-mb-2 tw-font-semibold" v-for="compra in idsCompras">
+          <div v-if="idsCompras.length == 0">
+            Sin compras anidadas
+          </div>
+          <li class="tw-text-lg  tw-font-semibold" v-for="compra in idsCompras">
             <span class="tw-text-base tw-font-normal"> # {{ compra }} </span>
           </li>
         </ul>
@@ -94,6 +108,7 @@ const utilidadSeleccionado = ref<any | null>(null);
 const utilidades = ref<any[]>([]);
 let idsVentas: any = ref<any[]>([]);
 let idsCompras: any = ref<any[]>([]);
+
 
 const props = defineProps<{rango : any}>();
 const {datos, cargando, error, recargar} = hacerGruposVentas(toRef(props, 'rango'), 'utilidad');

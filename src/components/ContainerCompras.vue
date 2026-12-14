@@ -12,6 +12,10 @@
         <ButtonCrearCompra @compra-creada="recargar" />
       </div>
 
+      <div v-if="datos.length == 0" class="tw-w-full tw-text-center tw-my-4">
+        <span class="tw-font-semibold tw-text-white ">Sin historial de compras</span>
+      </div>
+
       <div v-for="compra in datos" :key="compra.compraId"
         class="tw-flex tw-justify-center tw-items-center tw-overflow-y-auto">
         <CardCompra :grupo="compra" @compra-actualizada="recargar" />
