@@ -29,19 +29,22 @@ export interface Compra {
 }
 
 export interface DetalleVenta {
-    id: number,
+    id: number
     venta: number
     producto: number
     cantidad: number
     subtotal: number
+    precio_unitario: number
 }
 
 export interface DetalleCompra {
-    id: number,
+    id: number
     compra: number
     materia: number
     cantidad: number
     subtotal: number
+    costo_unitario: number
+
 }
 
 // export interface UtilidadBruta{
