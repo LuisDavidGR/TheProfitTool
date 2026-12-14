@@ -6,12 +6,20 @@ http://ionicframework.com/docs/theming/ */
 
 /* src/theme/variables.css — agrégalo al final del archivo */
 
+@font-face {
+  font-family: 'Jersey10-Regular';
+  src: url('/src/assets/fonts/Jersey10-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 .modal-component {
   --height: 50%;
   --width: 95%;
   --border-radius: 12px;
-  --box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
-  --backdrop-opacity: 0.6;
+  --box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1) !important;
+  --backdrop-opacity: 0.6 !important;
   --background-color: #000000 !important;
 }
 
@@ -130,3 +138,34 @@ ion-toast.successful-toast {
 ion-toast.error-toast {
   --background: #c10007;
 }
+
+.card-title {
+  font-family: "Jersey10-Regular";
+  font-size: 2rem;
+}
+
+.card-title,
+.card-date,
+.card-element-name,
+.card-quantities,
+.card-total {
+  font-family: "Jersey10-Regular";
+
+}
+
+/* 
+.card-date {
+
+}
+
+.card-element-name {
+
+}
+
+.card-quantities {
+  
+}
+
+.card-total {
+  
+} */
