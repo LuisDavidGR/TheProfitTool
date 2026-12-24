@@ -117,7 +117,8 @@ import {
   IonButton,
   modalController,
   IonCheckbox,
-  toastController
+  toastController,
+  IonModal,
 } from '@ionic/vue';
 import { computed, onMounted, ref } from 'vue';
 import type { Venta, Producto } from '@/models/types';
@@ -168,9 +169,7 @@ async function actualizarDatosProductos(idProducto: number) {
   }
   const response = await productoServiceDB.actualizarProducto(enviarDatos, idProducto);
 
-  if(response != null){
-    console.log("?");
-    
+  if(response.ok){    
     await actualizacionProducto('top', obtenerValoresDelProducto.nombre);
     editarProductos.value = false;
   }
@@ -244,7 +243,7 @@ async function guardarVenta() {
   
   if (productosSeleccionados.value.some(v => Number(v.cantidad) <= 0)) {
 
-  await toastNoneValue('top', '¡No se pueden crear ventas cantidad vendida de 0!');
+  await toastNoneValue('top', '¡No se pueden crear una venta con productos con cantidad vendida de 0!');
   
   return;
  }
@@ -261,7 +260,8 @@ async function guardarVenta() {
           const detalle = detalleExistente[0];
           const precio = detalleExistente[0].precio_unitario ?? opcion.precioUnitario ?? detalle.subtotal / detalle.cantidad; // Rescatar el precio del detalle existente si viene de edicion
 
-          await ventaServicesDB.actualizarDetalleVenta(detalle.id, opcion.cantidad, precio * opcion.cantidad)
+          const response = await ventaServicesDB.actualizarDetalleVenta(detalle.id, opcion.cantidad, precio * opcion.cantidad)
+    if(response.ok) await toastActualizacionYCreacion('top', `La venta #${ventaActual.id} ha sido actualizada con éxito`);
 
         } else { // Esto tal vez eliminar
           await ventaServicesDB.insertarDetalleVenta({
@@ -300,8 +300,9 @@ async function guardarVenta() {
       totalNuevaVenta += opcion.precioUnitario * opcion.cantidad
     }
 
-    await ventaServicesDB.actualizarTotalVenta(ventaActual.id, totalNuevaVenta);
+    const response = await ventaServicesDB.actualizarTotalVenta(ventaActual.id, totalNuevaVenta);
 
+    // if(response.ok) await toastActualizacionYCreacion('top', `La venta #${ventaActual.id} ha sido actualizada con éxito`);
   } else {
     // CREAR MODAL SI NO EXISTE
     buttonText = "Confirmar la venta";
@@ -316,8 +317,11 @@ async function guardarVenta() {
     let venta = await ventaServicesDB.insertarVenta({ total: totalNuevaVenta, notas: notas.value, fechaYHora: ahoraTijuana() })
 
     //Devuelve array
+
+    let response =  null;
+
     for (const opcion of productosSeleccionados.value) {
-      await ventaServicesDB.insertarDetalleVenta({
+      response = await ventaServicesDB.insertarDetalleVenta({
         venta: venta,
         producto: opcion.producto.id,
         cantidad: opcion.cantidad,
@@ -326,6 +330,8 @@ async function guardarVenta() {
         
       })
     }
+
+    if(response.ok) await toastActualizacionYCreacion('top', `La venta #${venta} ha sido creada con éxito`)
   }
 
   emit('venta-actualizada')
@@ -349,6 +355,17 @@ const toastNoneValue = async (position: "top" | "middle" | "bottom", message:str
     position: position,
     cssClass: 'error-toast'
 
+  });
+
+  await toast.present();
+};
+
+const toastActualizacionYCreacion = async (position: "top" | "middle" | "bottom", message: string) => {
+  const toast = await toastController.create({
+    message: message,
+    duration: 3000,
+    position: position,
+    cssClass: 'successful-toast'
   });
 
   await toast.present();

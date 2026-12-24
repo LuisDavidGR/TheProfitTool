@@ -213,9 +213,7 @@ async function actualizarDatosMateriales(idMateria: number) {
   const response = await materiaServiceDB.actualizarMateria(enviarDatos, idMateria);
   console.log("num", response);
   
-  if (response != null) {
-    console.log("llego");
-    
+  if (response.ok) {
     await actualizacionMateria("top", obtenerValoresDeMateria.nombre);
     editarMateriales.value = false;
   }
@@ -323,12 +321,13 @@ async function guardarCompra() {
         if (detalleExistente.length > 0) {
             let costo = detalleExistente[0].costo_unitario ?? opcion.costo_unitario ?? detalleExistente[0].subtotal / opcion.cantidad;
 
-          await compraServicesDB.actualizarDetalleCompra(
+         const response = await compraServicesDB.actualizarDetalleCompra(
             detalleExistente[0].id,
             opcion.cantidad,
             costo * opcion.cantidad
           );
 
+          if(response.ok) await toastActualizacionYCreacion('top', `La compra #${compraActual.id} ha sido actualizada con éxito`);
           // la compra actual
         } else {
           await compraServicesDB.insertarDetalleDeCompra({
@@ -375,7 +374,10 @@ async function guardarCompra() {
 
     // compraActual.total = totalSeleccionados;
 
-    await compraServicesDB.actualizarTotalCompra(compraActual.id, totalSeleccionados);
+    const actualizacion = await compraServicesDB.actualizarTotalCompra(compraActual.id, totalSeleccionados);
+
+    if(actualizacion.ok) await toastActualizacionYCreacion('top', `La compra #${compraActual.id} ha sido actualizada con éxito`);      
+
   } else {
     buttonText = "Confirmar la compra";
 
@@ -393,10 +395,11 @@ async function guardarCompra() {
 
     const compraID = await compraServicesDB.insertarCompra(enviarDatosCompra);
 
+    let response = null;
     for (const opcion of materialesSeleccionados.value) {
       const subtotalCal: number = opcion.costo_unitario * opcion.cantidad;
 
-      await compraServicesDB.insertarDetalleDeCompra({
+      response = await compraServicesDB.insertarDetalleDeCompra({
         compra: compraID,
         materia: opcion.id,
         cantidad: opcion.cantidad,
@@ -404,6 +407,8 @@ async function guardarCompra() {
         costo_unitario: opcion.costo_unitario
       });
     }
+
+    if(response.ok) await toastActualizacionYCreacion('top', `La compra #${compraID} ha sido creada con éxito`);      
   }
 
   emit("compra-actualizada");
@@ -430,9 +435,21 @@ function desmarcarSelectOption(opcion:any){
   return;
 }
 
+
+const toastActualizacionYCreacion = async (position: "top" | "middle" | "bottom", message: string) => {
+  const toast = await toastController.create({
+    message: message,
+    duration: 3000,
+    position: position,
+    cssClass: 'successful-toast'
+  });
+
+  await toast.present();
+};
+
 const presentToast = async (position: "top" | "middle" | "bottom") => {
   const toast = await toastController.create({
-    message: "¡No se puede crear una compra con costos ceros!",
+    message: "¡No se puede crear una compra con materiales con cantidad de material de 0!",
     duration: 3000,
     position: position,
     cssClass: 'error-toast'
