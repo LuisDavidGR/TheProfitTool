@@ -34,7 +34,7 @@ import { ref, toRef } from 'vue';
 import { hacerGruposVentas } from '@/composables/ventas/obtenerAgrupacion';
 
 const props = defineProps<{rango : any}>();
-const {datos, cargando, error, recargar} = hacerGruposVentas(toRef(props, 'rango'), 'compra');
+const {datos, cargando, error, recargar} = hacerGruposVentas(toRef(props, 'rango'), 'compra', 5);
 
 
 /* 

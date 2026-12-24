@@ -44,7 +44,7 @@ import { reactive, ref, toRef } from 'vue';
 
 
 const props = defineProps<{rango : any}>();
-const {datos, cargando, error, recargar} = hacerGruposVentas(toRef(props, 'rango'), 'venta');
+const {datos, cargando, error, recargar} = hacerGruposVentas(toRef(props, 'rango'), 'venta', 5);
 
 
 
