@@ -11,8 +11,8 @@
           <ion-title size="large">Utilidades</ion-title>
         </ion-toolbar>
       </ion-header>
-
-      <AddItemSection tipo="utilidad" @utilidad-creada="cargarUtilidades"></AddItemSection>
+<!-- @utilidad-creada="cargarUtilidades" -->
+      <AddItemSection tipo="utilidad" @utilidad-creada="recargarUtilidades" ></AddItemSection>
 <FiltroPorFecha @cambio-fecha="rango = $event"/>
       <ContainerUtilidades :rango="rango" ref="containerUtilidades"></ContainerUtilidades>
 
@@ -39,12 +39,15 @@ import { hacerGruposVentas } from '@/composables/ventas/obtenerAgrupacion';
 
 const containerUtilidades = ref();
 const rango = ref<any>({});
+const recargarUtilidades = () => containerUtilidades.value?.recargar();
+
+
 /* const props = defineProps<{rango : any}>();
 const {datos, cargando, error, recargar} = hacerGruposVentas(toRef(props, 'rango'), 'utilidad'); */
 
-const cargarUtilidades = () => {
+/* const cargarUtilidades = () => {
   containerUtilidades.value?.cargarUtilidades()
-}
+} */
 </script>
 
 <style>
