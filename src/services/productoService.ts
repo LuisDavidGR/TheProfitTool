@@ -54,7 +54,9 @@ export const productoServiceDB = {
         idProducto
     ]);
 
-    return response.changes?.lastId ?? null;
+    const afectados = response.changes?.changes ?? 0;
+
+    return {ok: afectados > 0, afectados};
   },
 
     async obtenerProductosSeleccionados(productos:any): Promise<Producto[]> {

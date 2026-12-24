@@ -30,7 +30,7 @@ export const compraServicesDB = {
 
   async insertarDetalleDeCompra(
     objDetalleCompra: Omit<DetalleCompra, "id">,
-  ): Promise<number> {
+  ): Promise<any> {
     const response = await getDataBase().run(
       "INSERT INTO detalle_compra (compra, materia, cantidad, subtotal, costo_unitario) VALUES (?,?,?,?,?)",
       [
@@ -41,7 +41,9 @@ export const compraServicesDB = {
         objDetalleCompra.costo_unitario,
       ],
     );
-    return response.changes?.lastId ?? -1;
+
+    const id = response.changes?.lastId ?? -1;
+    return {ok: id > 0, id, afectados: response.changes?.changes ?? 0};
   },
   async buscarDetalleCompra(
     detalleCompraID: number,
@@ -53,11 +55,15 @@ export const compraServicesDB = {
     );
     return (response.values ?? []) as DetalleCompra[];
   },
-  async actualizarTotalCompra(id: number, total: number): Promise<void> {
-    await getDataBase().run("UPDATE compra SET total = ? WHERE id = ?", [
+  async actualizarTotalCompra(id: number, total: number): Promise<any> {
+    const response = await getDataBase().run("UPDATE compra SET total = ? WHERE id = ?", [
       total,
       id,
     ]);
+
+    const afectados = response.changes?.changes ?? 0;
+
+    return {ok: afectados > 0, afectados}
   },
 
 
@@ -81,14 +87,18 @@ export const compraServicesDB = {
 
   async eliminarDetalleCompra(
     detalles: number[],
-  ): Promise<void> {
+  ): Promise<any> {
     if (!detalles || detalles.length === 0) return;
 
     const placeholders = detalles.map(() => "?").join(", ");
     // const placeholdersFaltantes = faltantes.map(() => "?").join(", ");
     const sql = `DELETE FROM detalle_compra WHERE id IN (${placeholders})`;
 
-    await getDataBase().run(sql, detalles);
+    const response = await getDataBase().run(sql, detalles);
+
+    const afectados = response.changes?.changes ?? 0;
+
+    return {ok: afectados > 0, afectados};
   },
 
   async buscarDetallesDeCompra(compra: any): Promise<void> {
@@ -130,11 +140,15 @@ export const compraServicesDB = {
     detalleCompraID: number,
     detalleCompraCantidad: number,
     detalleCompraSubtotal: number,
-  ): Promise<void> {
+  ): Promise<any> {
     const response = await getDataBase().run(
       "UPDATE detalle_compra SET cantidad = (?), subtotal = (?) WHERE id = (?)",
       [detalleCompraCantidad, detalleCompraSubtotal, detalleCompraID],
     );
+
+    const afectados = response.changes?.changes ?? 0;
+
+    return {ok: afectados > 0, afectados}
   },
 
   async obtenerTodasLasCompras(): Promise<Compra[]> {

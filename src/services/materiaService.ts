@@ -52,9 +52,10 @@ export const materiaServiceDB = {
         objMateria.descripcion,
         idMateria
     ]);
-    console.log("nume",response.changes?.lastId);
+
     
-    return response.changes?.lastId ?? null;
+    const afectados = response.changes?.changes ?? 0;
+    return {ok: afectados > 0, afectados};
   },
   
 };

@@ -2,6 +2,10 @@ import { UtilidadPeriodo } from "@/models/types";
 // import { ventas } from "@/services/ventaService";
 // import { compras } from "@/services/compraService";
 import { getDataBase } from "./db";
+import { Capacitor } from '@capacitor/core';
+import { CapacitorSQLite, SQLiteConnection } from '@capacitor-community/sqlite';
+
+const sqlite = new SQLiteConnection(CapacitorSQLite);
 
 /* const utilidadPeriodo: UtilidadPeriodo[] = [
   {
@@ -50,7 +54,7 @@ export const utilidadServiceDB = {
       const sqlLimite = limite ? 'LIMIT ?' : '';
       if (limite) params.push(limite);
 
-      const sql = `SELECT * FROM utilidad_periodo ${where} ORDER BY fechaCreacion DESC  ${sqlLimite}`;
+      const sql = `SELECT * FROM utilidad_periodo ${where} ORDER BY id DESC  ${sqlLimite}`;
 
 
     const response = await getDataBase().query(
@@ -87,6 +91,10 @@ export const utilidadServiceDB = {
       objUtilidad.fechaCreacion
       ] 
     )
+
+    if (Capacitor.getPlatform() === 'web') {
+      await sqlite.saveToStore('sistema-ventas');
+    }
 
     return response.changes?.lastId ?? -1;
 

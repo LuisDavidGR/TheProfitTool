@@ -74,11 +74,13 @@ export const ventaServicesDB = {
 
 
 
-  async insertarDetalleVenta(objDetalleVenta: Omit<DetalleVenta, "id">): Promise<number>{
+  async insertarDetalleVenta(objDetalleVenta: Omit<DetalleVenta, "id">): Promise<any>{
     const response = await getDataBase().run(
       "INSERT INTO detalle_venta (venta, producto, cantidad, subtotal, precio_unitario) VALUES (?, ?, ?, ?, ?) ", [objDetalleVenta.venta, objDetalleVenta.producto, objDetalleVenta.cantidad, objDetalleVenta.subtotal, objDetalleVenta.precio_unitario]
     )
-    return response.changes?.lastId ?? -1;
+
+    const id = response.changes?.lastId ?? -1; 
+    return {ok: id > 0, id, afectados: response.changes?.changes ?? 0};
   },
     async buscarDetalleVenta(detalleVentaID : number, producto : number): Promise<DetalleVenta[]>{
     const response = await getDataBase().query(
@@ -86,10 +88,14 @@ export const ventaServicesDB = {
     )
     return (response.values ?? []) as DetalleVenta[] ;
   },
-      async actualizarDetalleVenta(detalleVentaID : number, detalleVentaCantidad : number, detalleVentaSubtotal : number) : Promise<void> {
+      async actualizarDetalleVenta(detalleVentaID : number, detalleVentaCantidad : number, detalleVentaSubtotal : number) : Promise<any> {
     const response = await getDataBase().run(
       "UPDATE detalle_venta SET cantidad = ?, subtotal = ? WHERE id = ?", [detalleVentaCantidad, detalleVentaSubtotal, detalleVentaID]
     )
+
+    const afectados = response.changes?.changes ?? 0;
+
+    return {ok: afectados > 0, afectados};
 
   },
       async obtenerProductosSeleccionados(productos:any, venta:any): Promise<Producto[]> {
@@ -103,11 +109,13 @@ export const ventaServicesDB = {
       return (response.values ?? []) as Venta[];
     },
 
-  async actualizarTotalVenta(id: number, total: number): Promise<void> {
-  await getDataBase().run(
+  async actualizarTotalVenta(id: number, total: number): Promise<any> {
+  const response = await getDataBase().run(
     "UPDATE venta SET total = ? WHERE id = ?",
     [total, id]
-  )
+  );  
+  const afectados = response.changes?.changes ?? 0;
+  return {ok: afectados > 0, afectados}
 },
 
   async obtenerTodosLasVentas(): Promise<Venta[]> {
