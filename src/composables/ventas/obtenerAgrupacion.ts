@@ -56,7 +56,7 @@ export interface Rango { desde?: string; hasta?: string }
 */
 
 
-export function hacerGruposVentas(rango: any, tipo: 'venta' | 'compra' | 'utilidad', limite = 5) {
+export function hacerGruposVentas(rango: any, tipo: 'venta' | 'compra' | 'utilidad', limite : number | null) {
   const datos = ref<any[]>([])
   const cargando = ref(false)
   const error = ref<string | null>(null)
