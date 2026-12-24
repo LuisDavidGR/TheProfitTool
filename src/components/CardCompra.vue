@@ -6,7 +6,7 @@
 
     <div @click="verDetalle = true" class="tw-rounded-md tw-cursor-pointer tw-flex tw-flex-col tw-flex-1 tw-min-w-0 tw-gap-1">
       <div class="tw-flex tw-flex-wrap tw-items-baseline tw-justify-between tw-gap-x-2">
-        <span class="tw-font-bold">Compra #{{ grupo.compraId }}</span>
+        <span class="tw-font-bold">COMPRA #{{ grupo.compraId }}</span>
 
       </div>
       <span class="tw-text-sm tw-font-normal tw-text-black">

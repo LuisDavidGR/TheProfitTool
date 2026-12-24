@@ -10,7 +10,7 @@
       class="tw-flex tw-flex-1 tw-flex-col tw-items-center tw-justify-start tw-w-full tw-min-h-0 tw-overflow-y-auto tw-p-2 tw-text-black  tw-cursor-pointer tw-text-nowrap tw-overflow-x-hidden"
       @click="verDetalle = buscarDetalle(grupo.ventaId)"
     >
-      <span class="tw-font-bold tw-pt-3">Venta #{{ grupo.ventaId }}</span>
+      <span class="tw-font-bold tw-pt-3">VENTA #{{ grupo.ventaId }}</span>
       <span class="tw-text-[10px]">Fecha {{ grupo.fecha }} Hora {{ grupo.hora }}</span>
 
       <span>Última venta:</span>
@@ -98,47 +98,6 @@
 </template>
 
 <script setup lang="ts">
-/* import {
-  IonPage,
-  IonContent,
-  IonButton,
-  IonModal,
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonButtons,
-} from "@ionic/vue";
-import VentaActionButtons from "./buttons/VentaActionButtons.vue";
-import { ref } from "vue";
-import { ventaServicesDB } from "@/services/ventaService.js";
-import { computed } from "vue";
-
-
-const verDetalle = ref(false);
-
-const emit = defineEmits<{ "venta-actualizada": [] }>();
-const props = defineProps<{ grupo: any }>();
-const ultimoProducto = computed(() => {
-  const productos = props.grupo?.detalles ?? [];
-  return productos.length ? productos[productos.length - 1].producto : null;
-});
-
-async function obtenerUltimoProductoVendido(ventaId: number) {
-  const recibirUltimoProducto = await ventaServicesDB.obtenerUltimoProductoVendido(
-    ventaId
-  );
-  console.log(recibirUltimoProducto[0]);
-
-  return recibirUltimoProducto[0];
-}
-
-
-
-function buscarDetalle(ventaId: number): boolean {
-  console.log(ventaId);
-
-  return true;
-} */
 
 import {
   IonPage,
