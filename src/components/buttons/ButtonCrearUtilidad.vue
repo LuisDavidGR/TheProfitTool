@@ -121,7 +121,7 @@
               name="margen"
               id="margen"
               readonly
-              v-model="margen"
+              :value="margenMostrado"
               placeholder="El margen se mostrará una vez se calcule"
             />
             <button
@@ -160,7 +160,7 @@ import {
   IonDatetimeButton,
   IonPopover,
 } from "@ionic/vue";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { /*  utilidadService, */ utilidadServiceDB } from "@/services/utilidadService";
 import { compraServicesDB } from "@/services/compraService";
 import { ventaServicesDB } from "@/services/ventaService";
@@ -187,6 +187,13 @@ const margen = ref();
 const totalVentas = ref();
 const totalCompras = ref();
 
+const margenMostrado = computed(() => {
+  const valor = Number(margen.value);
+  return margen.value === undefined || margen.value === null || margen.value === '' || !Number.isFinite(valor)
+    ? ''
+    : `${valor.toFixed(2)}%`;
+});
+
 (async function cargarDatos(): Promise<void> {
   const [ventas, compras] = await Promise.all([
     ventaServicesDB.obtenerTodosLasVentas(),
@@ -205,7 +212,7 @@ const calcularUtilidades = () => {
   const fin = soloFecha(fechaFin.value);
 
   if (!datosListos.value || !inicio || !fin || inicio > fin) {
-    errorToast("top");
+    errorToast("top", "La fecha de inicio es superior a la fecha de fin del periodo a calcular. Selecciona una fecha de inicio anterior a la de fin");
     return;
   }
 
@@ -224,7 +231,7 @@ const calcularUtilidades = () => {
   const margenCalc = totalVentas.value > 0 ? (utilidadCalc / totalVentas.value) * 100 : 0;
 
   utilidad.value = utilidadCalc;
-  margen.value = Number(margenCalc).toFixed(2);
+  margen.value = Number(margenCalc.toFixed(2));
 };
 
 async function crearUtilidad(): Promise<void> {
@@ -236,9 +243,10 @@ async function crearUtilidad(): Promise<void> {
     !fechaInicioUtilidad.value ||
     !fechaFin.value
   ) {
-    errorToast("top");
-    return
+    errorToast("top", "¡Error, no se ha seleccionado una fecha de inicio o fecha de fin del periodo a calcular. Selecciona las fechas!");
+    return;
   }
+
     if (
       totalVentas.value == 0 &&
       totalCompras.value == 0 &&
@@ -248,10 +256,6 @@ async function crearUtilidad(): Promise<void> {
       calculaToast("top");
       return;
     } 
-      const fechaActual = new Date();
-      const fechaFormateada = `${fechaActual.getFullYear()}-${String(fechaActual.getMonth() + 1).padStart(2, '0')}-${String(fechaActual.getDate()).padStart(2, '0')}`
-
-
       const obtenerIdVentas = ventasEnRangoDeFechas.value.map((venta: any) => {
         return venta.id;
       });
@@ -267,15 +271,14 @@ async function crearUtilidad(): Promise<void> {
         totalVentas: totalVentas.value,
         totalCompras: totalCompras.value,
         utilidad: utilidad.value,
-        margen: margen.value,
-        fechaCreacion: fechaFormateada,
+        margen: Number(margen.value),
+        fechaCreacion: hoyTijuana(),
       };
 
       await utilidadServiceDB.ingresarUtilidad(enviarDatosUtilidad);
       presentToast("top");
-      emit("utilidad-creada");
       dismiss();
-
+      emit("utilidad-creada");
 }
 
 const presentToast = async (position: "top" | "middle" | "bottom") => {
@@ -289,9 +292,9 @@ const presentToast = async (position: "top" | "middle" | "bottom") => {
   await toast.present();
 };
 
-const errorToast = async (position: "top" | "middle" | "bottom") => {
+const errorToast = async (position: "top" | "middle" | "bottom", message: string) => {
   const toast = await toastController.create({
-    message: "¡Error, no se han seleccionado un rango de fechas!",
+    message: message,
     duration: 3000,
     position: position,
     cssClass: 'error-toast'
@@ -313,7 +316,7 @@ const eligeFecha = async (position: "top" | "middle" | "bottom") => {
 
 const calculaToast = async (position: "top" | "middle" | "bottom") => {
   const toast = await toastController.create({
-    message: "¡Todos los campos son 0, no hay ventas o compras en este periodo, intenta establecer otro rango de fechas!",
+    message: "¡Hay campos con ceros (0), no hay ventas o compras en este periodo, intenta establecer otro rango de fechas!",
     duration: 3000,
     position: position,
     cssClass: 'warning-toast'

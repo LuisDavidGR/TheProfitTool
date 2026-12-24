@@ -38,7 +38,7 @@ const emit = defineEmits<{ 'compra-creada': [] }>()
 
 const presentToast = async (position: "top" | "middle" | "bottom") => {
   const toast = await toastController.create({
-    message: "¡No se puede crear otra compra en el mismo dia!",
+    message: "¡No se puede crear otra compra en el mismo dia. Intentalo mañana!",
     duration: 3000,
     position: position,
     cssClass: 'warning-toast'
