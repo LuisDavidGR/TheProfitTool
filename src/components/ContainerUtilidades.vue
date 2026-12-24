@@ -14,10 +14,10 @@
         :key="utilidad.id"
       >
         <div class="tw-p-3">
-          <span class="tw-font-semibold">Utilidad #{{ utilidad.id }}</span>
+          <span class="tw-font-semibold">UTILIDAD #{{ utilidad.id }}</span>
           <br />
           <span>
-            Margen: {{ utilidad.margen.toFixed(2) }} Utilidad: {{ utilidad.utilidad }}
+            Margen: {{ formatearMargen(utilidad.margen) }}% Utilidad: {{ utilidad.utilidad }}
           </span>
         </div>
 
@@ -55,31 +55,31 @@
         <span class="card-title tw-pt-3 tw-text-center"
           >Utilidad #{{ utilidadSeleccionado.id }}</span
         >
-        <span class="tw-text-base tw-mb-1 tw-text-center">
+        <span class="card-date tw-text-2xl tw-mb-1 tw-text-center">
           Fecha de creación: {{ utilidadSeleccionado.fechaCreacion }}
         </span>
 
-        <span class="tw-text-base tw-mb-4 tw-text-center">
-          Rango: de {{ utilidadSeleccionado.fechaInicio }}  al {{ utilidadSeleccionado.fechaFin }} 
+        <span class="card-date tw-text-xl tw-mb-4 tw-text-center">
+          Rango calculado desde el {{ utilidadSeleccionado.fechaInicio }}  al {{ utilidadSeleccionado.fechaFin }} 
         </span>
 
-        <span class="tw-font-bold">Números de referencia de las ventas:</span>
+        <span class="card-element-name tw-text-xl">Números de referencia de las ventas:</span>
         <ul>
-          <div v-if="idsVentas.length == 0">
-            Sin ventas anidadas
+          <div class="card-element-name" v-if="idsVentas.length == 0">
+            (Sin ventas anidadas)
           </div>
           <li class="tw-text- tw-font-semibold" v-for="venta in idsVentas">
-            <span class="tw-text-base tw-font-normal"> # {{ venta }} </span>
+            <span class="card-quantities  tw-text-lg tw-font-extralight"> #{{ venta }} </span>
           </li>
         </ul>
 
-        <span class="tw-font-bold tw-mt-2">Números de referencia de las compras: </span>
+        <span class="card-element-name tw-text-xl">Números de referencia de las compras: </span>
         <ul>
-          <div v-if="idsCompras.length == 0">
-            Sin compras anidadas
+          <div class="card-element-name" v-if="idsCompras.length == 0">
+            (Sin compras anidadas)
           </div>
           <li class="tw-text-lg  tw-font-semibold" v-for="compra in idsCompras">
-            <span class="tw-text-base tw-font-normal"> # {{ compra }} </span>
+            <span class="card-quantities  tw-text-lg tw-font-extralight"> #{{ compra }} </span>
           </li>
         </ul>
       </div>
@@ -111,11 +111,16 @@ let idsCompras: any = ref<any[]>([]);
 
 
 const props = defineProps<{rango : any}>();
-const {datos, cargando, error, recargar} = hacerGruposVentas(toRef(props, 'rango'), 'utilidad');
+const {datos, cargando, error, recargar} = hacerGruposVentas(toRef(props, 'rango'), 'utilidad', null);
 /* 
 async function cargarUtilidades() {
   utilidades.value = await utilidadServiceDB.obtenerTodasLasUtilidades();
 } */
+
+function formatearMargen(margen: unknown) {
+  const valor = Number.parseFloat(String(margen ?? ''));
+  return Number.isFinite(valor) ? valor.toFixed(2) : '0.00';
+}
 
 function abrirDetalle(utilidad: any) {
   utilidadSeleccionado.value = utilidad;
@@ -124,7 +129,7 @@ function abrirDetalle(utilidad: any) {
   verDetalle.value = true;
 }
 
-// defineExpose({ cargarUtilidades });
+  defineExpose({ recargar });
 // cargarUtilidades();
 </script>
 
