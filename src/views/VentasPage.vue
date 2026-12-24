@@ -2,7 +2,7 @@
   <ion-page>
     <ion-header>
       <ion-toolbar>
-        <ion-title>¡Bienvenido! LuisDgr</ion-title>
+        <ion-title>Ventas</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content :fullscreen="true" class="background-content">
