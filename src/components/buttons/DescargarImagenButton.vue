@@ -20,24 +20,31 @@ const props = defineProps<{htmlElementProps:HTMLElement; fileName?: string}>() /
 
 async function descargarImagen() {
   if (!props.htmlElementProps) return;
+
+  const nombre = props.fileName // Evaluación sobre la existencia del props
+  ? (props.fileName.toLowerCase().endsWith('.png') ? props.fileName : `${props.fileName}.png`) // Evaluacion interna si termina con .png, si es asi se queda igual sino se añade el .png 
+  : 'captura.png'// En caso de no tener props por defecto
+
   const dataUrl = await toPng(props.htmlElementProps, { pixelRatio: 2 })
 
   if(!Capacitor.isNativePlatform()){ // Web
       const link = document.createElement("a");
   link.href = dataUrl;
-  link.download =  props.fileName ? props.fileName :  "captura.png";
+  link.download =  nombre;
   link.click();
     return;
 }
 
+
+
   const base64 = dataUrl.split(',')[1];
   const { uri } = await Filesystem.writeFile({
-    path: props.fileName ? props.fileName :  "captura.png",
+    path: nombre,
     data: base64,
     directory: Directory.Cache
   });
 
-  await Share.share({title: props.fileName ? props.fileName :  "captura", url: uri})
+  await Share.share({title: nombre, url: uri})
 
 
 
